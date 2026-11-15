@@ -11,8 +11,8 @@ The project is moving to one handoff kept outside the repo, this roadmap, and a 
 | 1 | Paths and names | done: no rename; no data folder exists; every share-link contract reference points to `docs/share-link-contract.md` in the zolo-flutter repo |
 | 2 | Consolidation and handoff install | done: one consolidated handoff installed outside the repo; the ordered backlog below added |
 | 3 | Minimal consistency edits to the repo `CLAUDE.md` | not applicable: the repo has no `CLAUDE.md`; step 8 creates one |
-| 4 | Archive round | not started |
-| 5 | Runtime layout | not started (planned together with step 4) |
+| 4 | Archive round | done: closed material (earlier handoffs and the step 2 drafts) archived unchanged, outside the repo |
+| 5 | Runtime layout | done, together with step 4: a verified full copy first; the standard layout with no exceptions, since no code in this repo reads or writes the runtime; an index maps every moved file from its old path to its new one |
 | 6 | Runtime README | not started |
 | 7 | Backups | not started |
 | 8 | Repo `CLAUDE.md` from the template, with the auto-memory harvest and the repo settings | not started |
