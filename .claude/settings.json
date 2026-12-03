@@ -1,0 +1,19 @@
+{
+  "autoMemoryEnabled": false,
+  "permissions": {
+    "deny": [
+      "Edit(./CNAME)",
+      "Edit(./.nojekyll)",
+      "Edit(~/drive-sync/project-data/zolo-website-data/**)",
+      "Read(./.claude/settings.local.json)",
+      "Read(./.idea/**)",
+      "Read(~/drive-sync/zolo-assets/**)",
+      "Bash(git fetch)",
+      "Bash(git fetch *)",
+      "Bash(git pull)",
+      "Bash(git pull *)",
+      "Bash(git ls-remote)",
+      "Bash(git ls-remote *)"
+    ]
+  }
+}
