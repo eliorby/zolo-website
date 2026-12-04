@@ -31,6 +31,7 @@ assets/en/place_details_en_dark_mockup.webp
 assets/en/place_details_en_light.webp
 assets/en/place_details_en_light_mockup.webp
 assets/en/zolo_feature_graphic_en.jpg
+assets/en/zolo_link_preview_v1_en.jpg
 assets/he/map_01_he_dark.webp
 assets/he/map_01_he_light.webp
 assets/he/map_02_he_dark.webp
@@ -42,6 +43,7 @@ assets/he/place_details_he_dark_mockup.webp
 assets/he/place_details_he_light.webp
 assets/he/place_details_he_light_mockup.webp
 assets/he/zolo_feature_graphic_he.jpg
+assets/he/zolo_link_preview_v1_he.jpg
 assets/social/logo_facebook_96.png
 assets/social/logo_instagram_96.png
 assets/social/logo_tiktok_circle_dark_96.png

@@ -133,7 +133,7 @@ A link counts as valid only on the exact path `/place/`: `/place/index.html?id=�
 
 **Out of search.** `/place/` is `noindex,follow`; its canonical and `og:url` are `https://zolo-deals.com/place/` for every shared link; it has no hreflang; it isn't in `sitemap.xml`; and `robots.txt` lets crawlers fetch it, so they see the noindex.
 
-**One static link preview** for every shared link: the English title "Shared with you on Zolo", a description in English and Hebrew, and the English feature graphic at 1024×500. A Hebrew page switches its document title to Hebrew at run time, but link-preview crawlers don't run JavaScript, so they always see the static set. A different preview is open work (`docs/ROADMAP.md`, item 3).
+**One static link preview** for every shared link: the Hebrew title "שיתפו אתכם בזולו", a description in English and Hebrew, and the Hebrew link-preview card at 1200×630. A Hebrew page switches its document title to Hebrew at run time, but link-preview crawlers don't run JavaScript, so they always see the static set.
 
 **Other paths.** `/place?id=…` redirects (301) to `/place/?id=…` with the query intact ("The 404 page"), and every path below `/place/`, such as `/place/<id>/<deal>`, gets the 404 page.
 
@@ -145,6 +145,9 @@ A link counts as valid only on the exact path `/place/`: `/place/index.html?id=�
 - Not Firebase or Firestore reads: the page has no data access by design.
 - Not an indexable `/place/`, a sitemap entry, hreflang or a `robots.txt` rule that blocks it: crawlers must see the noindex.
 - Not the site-wide language toggle (`data-lang-btn`): it navigates away from the shared URL.
+
+**Decided** (2026-12-04; the record is kept outside this repo): the share page's link preview is Hebrew: the Hebrew card, unchanged, and the Hebrew title. Reason: a card's map and markers show one language, and almost all of the app's users are Israeli.
+- Not a bilingual or language-neutral card: the bilingual versions didn't look good.
 
 ## Android App Links and iOS
 
@@ -168,11 +171,11 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 - one canonical link, its own URL, and an `og:url` equal to it;
 - hreflang links for exactly `en`, `he` and `x-default`, where `x-default` is the language redirect of its section (`/`, `/privacy/`, `/terms/`, `/delete/` or `/accessibility/`);
 - `og:locale` `en_US` or `he_IL`, `twitter:card` `summary_large_image`, and the full Open Graph set;
-- its own language's feature graphic as the preview image: `assets/en/zolo_feature_graphic_en.jpg` or `assets/he/zolo_feature_graphic_he.jpg`.
+- its own language's link-preview card as the preview image: `assets/en/zolo_link_preview_v1_en.jpg` or `assets/he/zolo_link_preview_v1_he.jpg`.
 
-**Helper pages.** The language redirects, the social redirects, `/place/` and the 404 page are `noindex,follow`. The redirects carry a full Open Graph set with the English feature graphic. Their canonical links differ: `/`, `/privacy/`, `/terms/`, `/ig/`, `/fb/` and `/tt/` name themselves, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` ("Known limits").
+**Helper pages.** The language redirects, the social redirects, `/place/` and the 404 page are `noindex,follow`. The redirects carry a full Open Graph set with the English link-preview card, except `/`, whose set has the Hebrew landing page's title and description and the Hebrew card. Their canonical links differ: `/`, `/privacy/`, `/terms/`, `/ig/`, `/fb/` and `/tt/` name themselves, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` ("Known limits").
 
-**Preview images** are 1024×500, JPEG or PNG. The two feature graphics, `assets/common/icon_zolo.png` (the logo in the structured data) and `/favicon.ico` keep their paths: social and search caches hold their absolute URLs.
+**Preview images** are 1200×630, JPEG or PNG. The two link-preview cards, the two feature graphics, `assets/common/icon_zolo.png` (the logo in the structured data) and `/favicon.ico` keep their paths: social and search caches hold their absolute URLs, so a changed preview image gets a new file name. The feature graphics are no longer preview images; each landing page's structured data still names its own language's one.
 
 **Structured data.** Each landing page has one JSON-LD block with an `Organization` (its logo and the three social profiles) and a `MobileApplication` (Android, the Google Play install URL, a free offer in ILS, and the page's own URL).
 
@@ -180,6 +183,10 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 
 **Decided** (2026-09-15; `tests/check_site.py`, `check_page_metadata`): link-preview images are JPEG or PNG.
 - Not WebP: social scrapers need JPEG or PNG.
+
+**Decided** (2026-12-04; the record is kept outside this repo): link previews are dedicated 1200×630 cards under new file names, and the home page `/` previews in Hebrew. Reason: chat apps and social sites show that shape, caches keep a preview image under its URL, and almost all of the app's users are Israeli.
+- Not the 1024×500 Google Play feature graphic.
+- Not a new card under an old file name: caches would keep showing the old one.
 
 ## Images and performance
 

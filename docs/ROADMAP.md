@@ -57,6 +57,18 @@ In order of work; the conversion above comes first. Each item gives its order an
   - `CNAME` and `.nojekyll` are unchanged.
 - **References:** `site-files.txt`; `docs/SPEC.md` ("What the site publishes", "Deployment"); `README.md` ("Before deploying"); `.github/workflows/deploy-pages.yml` and `site-check.yml`; `tests/build_site.py`; `site_text_files` in `tests/check_site.py`; the `deploy-pages` run for `f9274e3` on GitHub.
 
+### 11. Link-preview cards
+- **Order and why now:** after item 10, and before the conversion's last step and items 2 to 9: the owner chose it on 2026-12-04, and it needs none of them. It keeps its number so that the other items keep theirs.
+- **Desired outcome:** every page's link preview shows a dedicated 1200×630 card in its page's language; the home page `/` and the share page `/place/` show the Hebrew card.
+- **Dependencies:** the two cards, made outside this repository.
+- **Acceptance criteria:**
+  - Two JPEG cards, 1200×630 and sRGB, under new file names, listed in `site-files.txt`; the feature graphics stay published at their paths.
+  - Every page's `og:image` and `twitter:image` name its language's card, with `og:image:width` 1200 and `og:image:height` 630. `/` and `/place/` name the Hebrew card; `/` carries the Hebrew landing page's `og:title` and `og:description`, and the `og:title` of `/place/` is "שיתפו אתכם בזולו".
+  - `make check` passes.
+  - After the push, the live pages serve these tags and the cards, and shared links show the cards, allowing for WhatsApp, Facebook and LinkedIn caches.
+- **Status:** awaiting verification (2026-12-04): the cards and the preview tags are committed; the live check follows the push.
+- **References:** `docs/SPEC.md` ("Share links and `/place/`", "Metadata and search").
+
 ### 2. Finish the read-only asset and metadata audit (P1)
 - **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
 - **Desired outcome:** an accurate inventory of every page's social metadata and of every image the site uses, with no change to the site.
@@ -72,23 +84,22 @@ In order of work; the conversion above comes first. Each item gives its order an
     - image references and roles; dimensions, sizes, formats and variants; lineage;
     - imagery of the previous app version; unreferenced files; the gate's limits;
     - the `og:image`, `twitter:image` and JSON-LD image references.
-  - **Remaining:** the text metadata per route, and the `/place/` link-preview review.
+  - **Remaining:** the text metadata per route. The `/place/` link-preview review gave way to the owner's decision in item 11 (2026-12-04).
 - **References:** the asset audit report of 2026-10-12 (kept outside the repo); the budgets in `tests/check_site.py` (lines 50–54).
 
 ### 3. Propose the smallest coherent asset system, then stop for approval (P2)
 - **Order and why now:** third. Nothing is built before the direction is approved.
-- **Desired outcome:** an approved proposal for the site's images and link previews.
+- **Desired outcome:** an approved proposal for the site's images (the link previews are item 11).
 - **Dependencies:** item 2. Other inputs are tracked outside this file.
 - **Acceptance criteria:** the proposal covers:
   - the asset families that live pages need;
   - the source and master structure, templates, a deterministic local generator, export formats and dimensions, a manifest, file names and the regeneration command;
-  - copy and visual options for the home page, and for a neutral `/place/` link preview;
-  - whether link-preview images stay at 1024×500 or get a dedicated 1200×630 card, including the cache effects of keeping or versioning their URLs;
+  - copy and visual options for the home page;
   - an exact screenshot checklist: screen, app state, language, theme, map and sheet state, orientation and status bar.
 
   No final design, metadata change or broad asset replacement happens before approval.
 - **Status:** blocked.
-- **References:** item 2; `place/index.html` lines 32–43 (the share page's static preview).
+- **References:** item 2.
 
 ### 4. Build the generator and templates (P3)
 - **Order and why now:** after item 3 is approved.
