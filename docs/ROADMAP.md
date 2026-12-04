@@ -16,7 +16,7 @@ The project is moving to one handoff kept outside the repo, this roadmap, and a 
 | 6 | Runtime README | done: a map of the private working folder outside the repo: what each part holds, and what is never done there |
 | 7 | Backups | done: the working folder outside the repo is copied off this machine every day, keeping each earlier version of a changed file and deleting nothing; the copy was checked file by file |
 | 8 | Repo `CLAUDE.md` from the template, with the auto-memory harvest and the repo settings | done: the repo `CLAUDE.md` is installed from the template, together with the repo's Claude Code settings; the earlier auto-memory notes were archived unchanged, outside the repo |
-| 9 | SPEC round | in progress: an inventory of the docs and code for `docs/SPEC.md` |
+| 9 | SPEC round | done: `docs/SPEC.md` added, written from an inventory of the docs and code and describing the site as it is; `CLAUDE.md` keeps the rules and points to it for behavior |
 | 10 | Close-out | not started |
 
 ## Backlog
@@ -55,7 +55,7 @@ In order of work; the conversion above comes first. Each item gives its order an
   - On the live site: `/CLAUDE.md`, `/.claude/settings.json`, `/docs/ROADMAP.md`, `/tests/check_site.py`, `/README.md` and `/site-files.txt` return 404. The home page, `/.well-known/assetlinks.json`, `/place/?id=abc` and `/assets/common/site.css` return 200 and are byte-identical to the files at `f9274e3`. An unknown path gets the branded 404 page with status 404; `/place?id=abc` redirects (301) to `/place/?id=abc`; `http://zolo-deals.com/` redirects to `https://zolo-deals.com/`.
   - At `f9274e3`: `make check-static`: 1683 passed. `make check`: 2266 passed, 0 failed. Planted regressions, run on a copy before the commit, showed that the gate fails when a page needs a file the list omits and when the list names an internal file.
   - `CNAME` and `.nojekyll` are unchanged.
-- **References:** `site-files.txt`; `README.md` ("What the site publishes", "Before deploying"); `.github/workflows/deploy-pages.yml` and `site-check.yml`; `tests/build_site.py`; `site_text_files` in `tests/check_site.py`; the `deploy-pages` run for `f9274e3` on GitHub.
+- **References:** `site-files.txt`; `docs/SPEC.md` ("What the site publishes", "Deployment"); `README.md` ("Before deploying"); `.github/workflows/deploy-pages.yml` and `site-check.yml`; `tests/build_site.py`; `site_text_files` in `tests/check_site.py`; the `deploy-pages` run for `f9274e3` on GitHub.
 
 ### 2. Finish the read-only asset and metadata audit (P1)
 - **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
@@ -88,7 +88,7 @@ In order of work; the conversion above comes first. Each item gives its order an
 
   No final design, metadata change or broad asset replacement happens before approval.
 - **Status:** blocked.
-- **References:** item 2; `place/index.html` lines 33–42 (the share page's static preview).
+- **References:** item 2; `place/index.html` lines 32–43 (the share page's static preview).
 
 ### 4. Build the generator and templates (P3)
 - **Order and why now:** after item 3 is approved.
@@ -161,4 +161,10 @@ In order of work; the conversion above comes first. Each item gives its order an
   - After deploying, the file is checked through Apple's CDN (`https://app-site-association.cdn-apple.com/a/v1/zolo-deals.com`).
   - `make check` passes.
 - **Status:** blocked.
-- **References:** `README.md` lines 19–21; `tests/check_site.py` line 56.
+- **References:** `docs/SPEC.md` ("Android App Links and iOS"); `tests/check_site.py` line 56.
+
+## Unscheduled open issues
+
+- **The social redirects drop the fragment.** With JavaScript, `/ig/`, `/fb/` and `/tt/` keep the incoming query parameters but drop the part of the link after `#` (`ig/index.html:108`, and the same line in `fb/index.html` and `tt/index.html`), while the language redirects keep it (`index.html:98`, and `privacy/index.html:92` and the same line in `terms/`, `delete/` and `accessibility/index.html`). The gate checks neither: it checks only that each redirect lands on a localized page, and that `/` keeps the query (`tests/check_site.py:1314-1320`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Redirects and tracking routes".
+- **The language redirects' canonical links differ.** `/`, `/privacy/` and `/terms/` name themselves as canonical, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` (`index.html:10`; `privacy/index.html:9`, `terms/index.html:9`, `accessibility/index.html:9` and `delete/index.html:9`). All five pages are `noindex`. The gate checks only that each has exactly one canonical (`tests/check_site.py:250`). Which form is right needs the owner's decision. Behavior: `docs/SPEC.md`, "Metadata and search".
+- **The 404 page's Hebrew install button reports English.** The `install_click` event takes its `language` from the page's `lang` attribute (`assets/common/site.js:7` and `:157`), and `404.html` is `lang="en"` (`404.html:2`), so the Google Play button in its Hebrew block (`404.html:110`) sends `language` `en`. The gate expects `en` for both of the page's buttons: it checks each button's `language` against the page's (`tests/check_site.py:1364`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Theme, install buttons and analytics".
