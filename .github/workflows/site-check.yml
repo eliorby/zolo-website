@@ -1,8 +1,7 @@
 name: site-check
 
+# Pull requests only: a push to main runs the same gate in deploy-pages.yml, before it deploys.
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:

@@ -1,0 +1,55 @@
+name: deploy-pages
+
+# Publishes https://zolo-deals.com: the files site-files.txt lists, and nothing else.
+# Needs the repository's Pages source set to "GitHub Actions" (Settings > Pages > Build and deployment).
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+# One deployment at a time. A run in progress is never cancelled; of the runs waiting behind it, only the newest is kept.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest   # ships with python3 and google-chrome
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Quality gate (static + headless Chrome)
+        run: python3 tests/check_site.py
+      - name: Build the published files
+        run: python3 tests/build_site.py _site
+      - name: Upload the Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9   # v5.0.0
+        with:
+          path: _site
+          include-hidden-files: true   # .well-known/ (Android App Links); _site holds only the listed files
+      # The upload action packs `path` into $RUNNER_TEMP/artifact.tar. This step fails the job, so nothing is
+      # deployed, unless that archive holds exactly the listed files: a changed `path` or a dropped
+      # `include-hidden-files` cannot reach the site. Keep it directly after the upload.
+      - name: Check the uploaded archive against site-files.txt
+        run: python3 tests/build_site.py --check-archive "$RUNNER_TEMP/artifact.tar"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write      # to create the Pages deployment
+      id-token: write   # to prove the deployment comes from this workflow on this branch
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # v5.0.1
