@@ -17,11 +17,11 @@ The project is moving to one handoff kept outside the repo, this roadmap, and a 
 | 7 | Backups | done: the working folder outside the repo is copied off this machine every day, keeping each earlier version of a changed file and deleting nothing; the copy was checked file by file |
 | 8 | Repo `CLAUDE.md` from the template, with the auto-memory harvest and the repo settings | done: the repo `CLAUDE.md` is installed from the template, together with the repo's Claude Code settings; the earlier auto-memory notes were archived unchanged, outside the repo |
 | 9 | SPEC round | done: `docs/SPEC.md` added, written from an inventory of the docs and code and describing the site as it is; `CLAUDE.md` keeps the rules and points to it for behavior |
-| 10 | Close-out | not started |
+| 10 | Close-out | done: the handoff outside the repo brought up to date; items 2 to 7 marked not applicable and replaced by item 12; the milestone cleanup added to the backlog |
 
 ## Backlog
 
-In order of work; the conversion above comes first. Each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status and references. Status is one of: not started, in progress, blocked, awaiting verification, awaiting decision, done.
+In order of work; the conversion above comes first. Each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status and references; the milestone cleanup is instead a table of its parts, each with its status. Status is one of: not started, in progress, blocked, awaiting verification, awaiting decision, done, not applicable.
 
 ### 1. Re-establish the repository and live state (P0)
 - **Order and why now:** first, because every later item starts from a known state.
@@ -66,8 +66,38 @@ In order of work; the conversion above comes first. Each item gives its order an
   - Every page's `og:image` and `twitter:image` name its language's card, with `og:image:width` 1200 and `og:image:height` 630. `/` and `/place/` name the Hebrew card; `/` carries the Hebrew landing page's `og:title` and `og:description`, and the `og:title` of `/place/` is "שיתפו אתכם בזולו".
   - `make check` passes.
   - After the push, the live pages serve these tags and the cards, and shared links show the cards, allowing for WhatsApp, Facebook and LinkedIn caches.
-- **Status:** awaiting verification (2026-12-04): the cards and the preview tags are committed; the live check follows the push.
+- **Status:** done (2026-12-04): the cards and the preview tags are live since the push of 2026-12-04, and the files that push changed were byte-identical live. Shared in WhatsApp, `/place`, `/he` and `/en` showed their cards, and `/` showed the Hebrew card on a second phone; the first phone still showed the preview WhatsApp had stored for `/` before the push. Facebook and LinkedIn were not checked.
 - **References:** `docs/SPEC.md` ("Share links and `/place/`", "Metadata and search").
+
+### 12. Apply the 2.0 look
+- **Order and why now:** next after the conversion's last step, and before the milestone cleanup and items 8 and 9: the owner chose it on 2026-12-04, with high priority. It replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist.
+- **Desired outcome:** the landing pages' screenshot carousel (its slots, captions and look) and their hero show the Zolo 2.0 app in its 2.0 design, in English and Hebrew, live on zolo-deals.com.
+- **Dependencies:** the Zolo 2.0 screenshots and graphics, made outside this repository. They exist.
+- **Acceptance criteria:**
+  - The carousel's slots and the hero show Zolo 2.0 screenshots, each landing page in its own language, with captions and alt text in English and Hebrew.
+  - The site's images are light by design. Whether the new screenshots are the light ones only, and what happens to today's dark variants, is the owner's decision.
+  - The published images are converted to sRGB, listed in `site-files.txt` and within the gate's budgets.
+  - The metadata images keep their paths; whether the structured data names the 2.0 feature graphics is the owner's decision.
+  - `docs/SPEC.md` describes the new images, and `make check-static`, `make check` and `git diff --check` pass.
+  - A visual inspection at desktop and narrow mobile widths, in English and Hebrew, in each theme the pages serve.
+  - The outputs and the copy are approved before the manual push.
+  - After the push, the live landing pages serve the new images.
+- **Status:** not started (2026-12-04).
+- **References:** `docs/SPEC.md` ("Images and performance", "Theme, install buttons and analytics"); `CLAUDE.md` ("Invariants", "Metadata assets keep their paths"); the hero and the screenshot captions in `en/index.html` and `he/index.html`; item 8, the carousel's navigation, stays a separate item.
+
+### Milestone cleanup
+After item 12, and only when the owner starts it: the cleanup at the end of the conversion milestone, part by part.
+
+| # | Part | Status |
+|---|---|---|
+| 1 | Retrospective: what the milestone did against its aim, what cost the most, and the open issues carried forward | not started |
+| 2 | Runtime and roadmap: a consolidation of the handoff unless one has just run, closed material archived, and this roadmap set out in the standard layout | not started |
+| 3 | Data folder: an inventory, then any archive moves; live data and the backups the project relies on stay | not started |
+| 4 | Planning notes outside the repo: a new summary of everything still in force, then the superseded notes archived | not started |
+| 5 | Review notes outside the repo: a new summary, then the older notes archived | not started |
+| 6 | Auto-memory: notes that are stale or now covered by a rule removed, on the owner's approval | not started |
+| 7 | Cross-project: lessons put to the owner, ended work sessions cleaned up, and superseded records archived | not started |
+| 8 | Fresh start: planning and review restart from the new summaries | not started |
 
 ### 2. Finish the read-only asset and metadata audit (P1)
 - **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
@@ -79,7 +109,7 @@ In order of work; the conversion above comes first. Each item gives its order an
   - **Asset hygiene:** imagery that shows the previous app version, unreferenced files, and the gate's limits.
   - **`/place/`:** its static link preview, compared with the language of the message that shares it.
   - **Roles:** which files are live dependencies, source masters, store or social-only assets, or unused.
-- **Status:** in progress.
+- **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository. The remaining check below lapses with it.
   - **Done** (2026-10-12, at `ccb3177`):
     - image references and roles; dimensions, sizes, formats and variants; lineage;
     - imagery of the previous app version; unreferenced files; the gate's limits;
@@ -98,7 +128,7 @@ In order of work; the conversion above comes first. Each item gives its order an
   - an exact screenshot checklist: screen, app state, language, theme, map and sheet state, orientation and status bar.
 
   No final design, metadata change or broad asset replacement happens before approval.
-- **Status:** blocked.
+- **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** item 2.
 
 ### 4. Build the generator and templates (P3)
@@ -114,7 +144,7 @@ In order of work; the conversion above comes first. Each item gives its order an
   - Link-preview images are JPEG or PNG (the gate rejects WebP).
   - The tooling is chosen after inspecting what the repository and machine already have, for example local HTML and CSS rendered by headless Chrome, or SVG.
   - `make check` passes.
-- **Status:** not started.
+- **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `tests/check_site.py` line 281.
 
 ### 5. Capture current app screenshots (P4)
@@ -122,7 +152,7 @@ In order of work; the conversion above comes first. Each item gives its order an
 - **Desired outcome:** authentic screenshots of the current app for every state the checklist names, with no fabricated UI.
 - **Dependencies:** item 3's checklist. Other inputs are tracked outside this file.
 - **Acceptance criteria:** every checklist entry is captured in each language and theme it names.
-- **Status:** blocked.
+- **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** item 3.
 
 ### 6. Generate and integrate the final assets (P5)
@@ -134,7 +164,7 @@ In order of work; the conversion above comes first. Each item gives its order an
   - Captions, alt text and metadata are updated in EN and HE, and the manifest and docs are updated.
   - Semantic tests cover dimensions, route metadata, asset references and outdated content, without pixel-perfect assertions.
   - `make check` passes.
-- **Status:** blocked.
+- **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `tests/check_site.py` lines 50–54; the screenshot captions in `en/index.html` and `he/index.html`.
 
 ### 7. Verify, review and deploy (P6)
@@ -146,11 +176,11 @@ In order of work; the conversion above comes first. Each item gives its order an
   - A visual inspection at desktop and narrow mobile widths, in EN and HE, in light and dark.
   - The outputs are approved before the manual push.
   - After the push, the live site, the `/place/` metadata and the rendered link previews are verified, allowing for WhatsApp, Facebook and LinkedIn caches, and the results are recorded.
-- **Status:** not started.
+- **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `README.md` ("Before deploying").
 
 ### 8. Circular manual carousel navigation (P7)
-- **Order and why now:** independent of items 2 to 7, and only if approved.
+- **Order and why now:** after item 12 and the milestone cleanup, and only if approved.
 - **Desired outcome:** on manual navigation, the screenshot carousel wraps from last to first and from first to last.
 - **Dependencies:** a decision to do it.
 - **Acceptance criteria:**
@@ -179,3 +209,4 @@ In order of work; the conversion above comes first. Each item gives its order an
 - **The social redirects drop the fragment.** With JavaScript, `/ig/`, `/fb/` and `/tt/` keep the incoming query parameters but drop the part of the link after `#` (`ig/index.html:108`, and the same line in `fb/index.html` and `tt/index.html`), while the language redirects keep it (`index.html:98`, and `privacy/index.html:92` and the same line in `terms/`, `delete/` and `accessibility/index.html`). The gate checks neither: it checks only that each redirect lands on a localized page, and that `/` keeps the query (`tests/check_site.py:1314-1320`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Redirects and tracking routes".
 - **The language redirects' canonical links differ.** `/`, `/privacy/` and `/terms/` name themselves as canonical, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` (`index.html:10`; `privacy/index.html:9`, `terms/index.html:9`, `accessibility/index.html:9` and `delete/index.html:9`). All five pages are `noindex`. The gate checks only that each has exactly one canonical (`tests/check_site.py:250`). Which form is right needs the owner's decision. Behavior: `docs/SPEC.md`, "Metadata and search".
 - **The 404 page's Hebrew install button reports English.** The `install_click` event takes its `language` from the page's `lang` attribute (`assets/common/site.js:7` and `:157`), and `404.html` is `lang="en"` (`404.html:2`), so the Google Play button in its Hebrew block (`404.html:110`) sends `language` `en`. The gate expects `en` for both of the page's buttons: it checks each button's `language` against the page's (`tests/check_site.py:1364`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Theme, install buttons and analytics".
+- **Four code comments are inexact.** `place/index.html:5` says nothing from the URL is written into the page, without the one exception that `assets/common/place.js:12-13` names: the validated `id` and `deal` reach the `href` of the Android "Open in Zolo" button. `Makefile:7` and `tests/check_site.py:5` call `--static` "static checks only", though it also runs the list, build and local-server checks. `place/index.html:35` calls the link-preview text bilingual, though only the description is (`place/index.html:36-37`): the preview title, `og:title`, is Hebrew only (`:33`), and the page's `<title>` is English (`:32`). The behavior is described in `docs/SPEC.md`, "Share links and `/place/`" and "The quality gate".
