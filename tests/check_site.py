@@ -5,10 +5,10 @@
     python3 tests/check_site.py --static   # static checks only (no Chrome needed)
     python3 tests/check_site.py -v         # list every check that passed too
 
-Static checks parse the HTML/XML in the repo (metadata, hreflang, JSON-LD, sitemap,
-asset references, asset budgets, accessibility basics). Browser checks serve the repo
-on 127.0.0.1, load the important pages in headless Chrome through a same-origin runner
-page, and verify runtime behaviour: JS errors, failed requests, broken images,
+The checks run on a temporary build of the published files (site-files.txt, tests/build_site.py).
+Static checks parse its HTML/XML (metadata, hreflang, JSON-LD, sitemap, asset references, asset
+budgets, accessibility basics). Browser checks serve it on 127.0.0.1, load the important pages in
+headless Chrome through a same-origin runner page, and verify runtime behaviour: JS errors, failed requests, broken images,
 horizontal overflow at several widths, install-CTA tracking, theme and language toggles.
 The local server is tests/pages_server.py (also `make serve`); it is checked to answer every
 missing path with the branded 404.html and HTTP 404, like GitHub Pages.
@@ -38,10 +38,10 @@ import xml.etree.ElementTree as ET
 from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
-
+from build_site import LIST_NAME, build_site, published_files   # tests/build_site.py: the list of published files, and their build
 from pages_server import PagesHandler, PagesServer   # tests/pages_server.py: the GitHub-Pages-like local server
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = SITE_ROOT = Path(__file__).resolve().parent.parent   # main() points SITE_ROOT at a build of the published files
 SITE = "https://zolo-deals.com"
 PLAY_URL = "https://play.google.com/store/apps/details?id=com.zolo.deals"
 LANGS = ("en", "he")
@@ -205,17 +205,17 @@ class Doc(HTMLParser):
 
 
 def read(rel):
-    return (ROOT / rel).read_text(encoding="utf-8")
+    return (SITE_ROOT / rel).read_text(encoding="utf-8")
 
 
 def local_file(url):
-    """Repo file for a root-relative or site-absolute URL (directories map to index.html)."""
+    """Published file for a root-relative or site-absolute URL (directories map to index.html)."""
     if url.startswith(SITE):
         url = url[len(SITE):] or "/"
     if not url.startswith("/"):
         return None
     url = url.split("#", 1)[0].split("?", 1)[0]
-    p = ROOT / url.lstrip("/")
+    p = SITE_ROOT / url.lstrip("/")
     if url.endswith("/") or p.is_dir():
         p = p / "index.html"
     return p
@@ -487,7 +487,7 @@ def check_landing_payload(r, page, doc):
 
 def check_sitemap_and_robots(r):
     r.section("sitemap and robots")
-    tree = ET.parse(ROOT / "sitemap.xml")
+    tree = ET.parse(SITE_ROOT / "sitemap.xml")
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
     locs = {u.findtext("s:loc", namespaces=ns) for u in tree.getroot().findall("s:url", ns)}
     expected = {SITE + p["path"] for p in ALL_PAGES if p["indexable"]}
@@ -537,10 +537,10 @@ SITE_TEXT_SUFFIXES = (".html", ".js", ".css", ".json", ".xml", ".txt")
 
 
 def site_text_files():
-    """Everything GitHub Pages publishes that could carry a link (the quality gate itself excluded)."""
-    for f in sorted(ROOT.rglob("*")):
-        rel = f.relative_to(ROOT).as_posix()
-        if f.is_file() and f.suffix in SITE_TEXT_SUFFIXES and not rel.startswith((".git/", ".idea/", "tests/")):
+    """Everything the site publishes that could carry a link: the text files of the build."""
+    for f in sorted(SITE_ROOT.rglob("*")):
+        rel = f.relative_to(SITE_ROOT).as_posix()
+        if f.is_file() and f.suffix in SITE_TEXT_SUFFIXES:
             yield rel, f.read_text(encoding="utf-8", errors="replace")
 
 
@@ -579,8 +579,8 @@ def check_share_link(r):
 
 def check_association_files(r):
     r.section(".well-known association files")
-    wk = ROOT / ".well-known"
-    r.check((ROOT / ".nojekyll").is_file(), ".nojekyll present (GitHub Pages would otherwise drop .well-known/)")
+    wk = SITE_ROOT / ".well-known"
+    r.check((ROOT / ".nojekyll").is_file(), ".nojekyll present (publishing from the branch root, the fallback, would otherwise drop .well-known/)")
     present = sorted(f.name for f in wk.iterdir()) if wk.is_dir() else []
     r.check(set(present) <= {"assetlinks.json", "apple-app-site-association"},
             ".well-known holds only the association files (got %s)" % present)
@@ -1444,8 +1444,63 @@ def browser_checks(r):
         shutil.rmtree(profile, ignore_errors=True)
 
 
+# --------------------------------------------------------------------------- published files
+# What the site publishes: site-files.txt, built by tests/build_site.py and uploaded by the deploy workflow.
+# Never published, whatever the list says: the repo's own files, and every dot-file and dot-folder but .well-known/.
+INTERNAL_DIRS = ("association", "docs", "tests")
+INTERNAL_FILES = ("CLAUDE.md", "CNAME", "Makefile", "README.md", LIST_NAME)
+# Files the checks read, or that crawlers and the app fetch though no page links to them.
+REQUIRED_FILES = (".well-known/assetlinks.json", "assets/common/place.js", "robots.txt", "sitemap.xml")
+
+
+def is_internal(rel):
+    parts = rel.split("/")
+    hidden = [p for i, p in enumerate(parts) if p.startswith(".") and not (i == 0 and p == ".well-known")]
+    return bool(hidden) or parts[0] in INTERNAL_DIRS or rel in INTERNAL_FILES
+
+
+def check_published_files(r):
+    """Check the list, then build the published files into SITE_ROOT. Returns False when that build cannot
+    be trusted: every other check reads it, so the gate stops there."""
+    r.section("published files (%s)" % LIST_NAME)
+    failed = len(r.failures)
+    try:
+        listed = published_files()
+    except (OSError, ValueError) as e:
+        r.check(False, "%s is readable and holds one plain relative path per line (%s)" % (LIST_NAME, e))
+        return False
+    r.check(listed == sorted(set(listed)), "%s is sorted and names no file twice" % LIST_NAME)
+    internal = [f for f in listed if is_internal(f)]
+    r.check(not internal, "%s names no internal file %s" % (LIST_NAME, internal))
+    missing = [f for f in [p["file"] for p in ALL_PAGES] + list(REQUIRED_FILES) if f not in listed]
+    r.check(not missing, "%s names every page and required file (missing %s)" % (LIST_NAME, missing))
+    # Every file in the working tree, tracked or not, is published or internal: a new file at the root or in a
+    # new folder cannot drop off the site unnoticed. Names that start with a dot are skipped at every depth,
+    # and their folders never entered, except the top-level .well-known/. A linked folder counts as a file.
+    stray = []
+    for folder, dirs, names in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if not d.startswith(".") or (Path(folder) == ROOT and d == ".well-known")]
+        for name in names + [d for d in dirs if os.path.islink(os.path.join(folder, d))]:
+            rel = (Path(folder) / name).relative_to(ROOT).as_posix()
+            if not name.startswith(".") and rel not in listed and not is_internal(rel):
+                stray.append(rel)
+    r.check(not stray, "every file in the working tree is in %s or internal (neither: %s)" % (LIST_NAME, sorted(stray)))
+    if len(r.failures) > failed:
+        return False
+    try:
+        build_site(SITE_ROOT)
+    except (OSError, ValueError) as e:
+        r.check(False, "the published files build (%s)" % e)
+        return False
+    built = sorted(f.relative_to(SITE_ROOT).as_posix() for f in SITE_ROOT.rglob("*") if not f.is_dir())
+    r.check(built == listed and all((SITE_ROOT / f).read_bytes() == (ROOT / f).read_bytes() for f in listed),
+            "tests/build_site.py builds exactly the listed files, byte for byte (%d built, %d listed)" % (len(built), len(listed)))
+    return len(r.failures) == failed
+
+
 # --------------------------------------------------------------------------- main
 def main():
+    global SITE_ROOT
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--static", action="store_true", help="skip the headless-browser checks")
     ap.add_argument("-v", "--verbose", action="store_true", help="print passing checks too")
@@ -1453,10 +1508,16 @@ def main():
     # SIGTERM (CI cancellation, kill) behaves like Ctrl-C so the finally blocks close Chrome and remove the profile
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     r = Report(args.verbose)
-    static_checks(r)
-    server_checks(r)
-    if not args.static:
-        browser_checks(r)
+    SITE_ROOT = Path(tempfile.mkdtemp(prefix="zolo-site-build-"))
+    PagesHandler.site_root = SITE_ROOT   # the gate's own servers serve the build; `make serve` keeps the working tree
+    try:
+        if check_published_files(r):
+            static_checks(r)
+            server_checks(r)
+            if not args.static:
+                browser_checks(r)
+    finally:
+        shutil.rmtree(SITE_ROOT, ignore_errors=True)
     print("\n%d checks passed, %d failed" % (r.passed, len(r.failures)))
     if r.failures:
         print("\nFailures:")

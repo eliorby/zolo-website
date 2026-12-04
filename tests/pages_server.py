@@ -9,6 +9,8 @@ gets the branded 404.html as the body with HTTP status 404 (never a 200, never a
 directory without index.html is a 404 instead of a file listing. Like GitHub Pages, a directory
 requested without its trailing slash gets a 301 to the slash with the query string intact
 (/place?id=x -> /place/?id=x). Responses are marked no-cache so edits show on reload.
+It serves the working tree, so it also answers for files the site does not publish (site-files.txt);
+the quality gate serves a build of the published files instead.
 Standard library only; binds to 127.0.0.1.
 """
 import signal
@@ -20,13 +22,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class PagesHandler(SimpleHTTPRequestHandler):
+    site_root = ROOT   # the directory served; the quality gate points it at its build of the published files
     # Python 3.9's mimetypes lacks a few types; Chrome sniffs images but keep it explicit.
     extensions_map = dict(SimpleHTTPRequestHandler.extensions_map, **{
         ".webp": "image/webp", ".svg": "image/svg+xml", ".js": "text/javascript", ".css": "text/css",
         ".json": "application/json", ".xml": "application/xml", ".txt": "text/plain"})
 
     def __init__(self, *a, **k):
-        super().__init__(*a, directory=str(ROOT), **k)
+        super().__init__(*a, directory=str(self.site_root), **k)
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
@@ -38,7 +41,7 @@ class PagesHandler(SimpleHTTPRequestHandler):
 
     def send_error(self, code, message=None, explain=None):
         # Like GitHub Pages: every missing path, however deep, gets 404.html with status 404
-        page = ROOT / "404.html"
+        page = self.site_root / "404.html"
         if code != 404 or not page.is_file():
             return super().send_error(code, message, explain)
         self.log_error("code %d, message %s", code, message or "Not Found")
