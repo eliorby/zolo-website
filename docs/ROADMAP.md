@@ -10,13 +10,13 @@ The project is moving to one handoff kept outside the repo, this roadmap, and a 
 |---|---|---|
 | 1 | Paths and names | done: no rename; every share-link contract reference points to `docs/share-link-contract.md` in the zolo-flutter repo |
 | 2 | Consolidation and handoff install | done: one consolidated handoff installed outside the repo; the ordered backlog below added |
-| 3 | Minimal consistency edits to the repo `CLAUDE.md` | not applicable: the repo has no `CLAUDE.md`; step 8 creates one |
+| 3 | Minimal consistency edits to the repo `CLAUDE.md` | not applicable: step 8 created the repo `CLAUDE.md` from the template |
 | 4 | Archive round | done: closed material (earlier handoffs and the step 2 drafts) archived unchanged, outside the repo |
 | 5 | Runtime layout | done, together with step 4: a verified full copy first; the standard layout with no exceptions, since no code in this repo reads or writes the runtime; an index maps every moved file from its old path to its new one |
 | 6 | Runtime README | done: a map of the private working folder outside the repo: what each part holds, and what is never done there |
 | 7 | Backups | done: the working folder outside the repo is copied off this machine every day, keeping each earlier version of a changed file and deleting nothing; the copy was checked file by file |
 | 8 | Repo `CLAUDE.md` from the template, with the auto-memory harvest and the repo settings | done: the repo `CLAUDE.md` is installed from the template, together with the repo's Claude Code settings; the earlier auto-memory notes were archived unchanged, outside the repo |
-| 9 | SPEC round | not started |
+| 9 | SPEC round | in progress: an inventory of the docs and code for `docs/SPEC.md` |
 | 10 | Close-out | not started |
 
 ## Backlog
@@ -32,7 +32,7 @@ In order of work; the conversion above comes first. Each item gives its order an
   - The quality gate is re-run.
   - After a push, the live site is checked against the repo.
 - **Status:** done (2026-11-09).
-  - The site serves `4651133`, and the GitHub Pages and `site-check` runs for it succeeded.
+  - On that date the site served `4651133`, and the GitHub Pages and `site-check` runs for it succeeded.
   - The five tags on GitHub match the local ones.
   - `make check-static`: 1678 passed. `make check`: 2261 passed, 0 failed.
 - **References:** tags `v1.0.0` to `v2.1.0`; commits `709fb14` and `4651133`; the session reports of 2026-11-09 (kept outside the repo).
