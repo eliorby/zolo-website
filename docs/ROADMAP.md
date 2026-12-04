@@ -38,7 +38,7 @@ In order of work; the conversion above comes first. Each item gives its order an
 - **References:** tags `v1.0.0` to `v2.1.0`; commits `709fb14` and `4651133`; the session reports of 2026-11-09 (kept outside the repo).
 
 ### 10. Publish only the site's public files
-- **Order and why now:** next. It is independent of items 2 to 9 and of the conversion's remaining steps, and it keeps its number so that the other items keep theirs. Now, because until this change the site served every tracked file, including this roadmap, the tests and the repository's internal instructions.
+- **Order and why now:** before items 2 to 9, because the site served every tracked file, including this roadmap, the tests and the repository's internal instructions. It is independent of items 2 to 9 and of the conversion's remaining steps, and it keeps its number so that the other items keep theirs.
 - **Desired outcome:** the site serves only its pages, their assets and the files that crawlers and the app need. Internal files stay readable in the repository on GitHub, and are no longer on the site. Hosting stays on GitHub Pages, at no cost.
 - **Dependencies:** the repository's GitHub Pages source set to "GitHub Actions", a one-time settings change made with the first deployment.
 - **Acceptance criteria:**
@@ -50,8 +50,12 @@ In order of work; the conversion above comes first. Each item gives its order an
     - an unknown path gets the branded 404 page with status 404, and `/place?id=x` redirects to `/place/?id=x`;
     - the custom domain and HTTPS still work.
   - `CNAME` and `.nojekyll` stay in the repository, unchanged.
-- **Status:** in progress. The list, its build, the gate's checks and the deploy workflow are committed; the checks on the live site follow the first deployment.
-- **References:** `README.md` ("Before deploying"); `.github/workflows/site-check.yml`; `site_text_files` in `tests/check_site.py`.
+- **Status:** done (2026-12-04): the site deploys with GitHub Actions and serves only the files in `site-files.txt`.
+  - The first deployment, run 1 of the `deploy-pages` workflow for `f9274e3`, succeeded. The Pages source is "GitHub Actions"; the custom domain `zolo-deals.com` and "Enforce HTTPS" are unchanged.
+  - On the live site: `/CLAUDE.md`, `/.claude/settings.json`, `/docs/ROADMAP.md`, `/tests/check_site.py`, `/README.md` and `/site-files.txt` return 404. The home page, `/.well-known/assetlinks.json`, `/place/?id=abc` and `/assets/common/site.css` return 200 and are byte-identical to the files at `f9274e3`. An unknown path gets the branded 404 page with status 404; `/place?id=abc` redirects (301) to `/place/?id=abc`; `http://zolo-deals.com/` redirects to `https://zolo-deals.com/`.
+  - At `f9274e3`: `make check-static`: 1683 passed. `make check`: 2266 passed, 0 failed. Planted regressions, run on a copy before the commit, showed that the gate fails when a page needs a file the list omits and when the list names an internal file.
+  - `CNAME` and `.nojekyll` are unchanged.
+- **References:** `site-files.txt`; `README.md` ("What the site publishes", "Before deploying"); `.github/workflows/deploy-pages.yml` and `site-check.yml`; `tests/build_site.py`; `site_text_files` in `tests/check_site.py`; the `deploy-pages` run for `f9274e3` on GitHub.
 
 ### 2. Finish the read-only asset and metadata audit (P1)
 - **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
