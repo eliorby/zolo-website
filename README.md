@@ -1,7 +1,7 @@
 # zolo-deals.com
 
-Static site for the Zolo app, served by GitHub Pages from `main` (`CNAME`, `.nojekyll`).
-No build step: edit the HTML/CSS/JS in place. Localized pages live under `en/` and `he/`
+Static site for the Zolo app, served by GitHub Pages: a push to `main` deploys the files that
+`site-files.txt` lists. Edit the HTML/CSS/JS in place. Localized pages live under `en/` and `he/`
 (`index.html`, `privacy/`, `terms/`, `delete/`, `accessibility/`); the root-level folders are
 language redirects, `fb/`, `ig/`, `tt/` are social vanity redirects, `404.html` is the catch-all.
 
@@ -24,6 +24,23 @@ It is `noindex`, canonical `/place/`, not in the sitemap. Paths below `/place/` 
   `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://zolo-deals.com&relation=delegate_permission/common.handle_all_urls`,
   and that `https://zolo-deals.com/place?id=x` redirects to `/place/?id=x` with the query intact.
 
+## What the site publishes
+
+`site-files.txt` lists every file the site serves, one path per line. On every push to `main`,
+`.github/workflows/deploy-pages.yml` runs the quality gate, copies exactly the listed files
+(`python3 tests/build_site.py DEST`), uploads them, checks the uploaded archive against the list and
+deploys it; the repository's Pages source is "GitHub Actions".
+Nothing else in this repository is on the site: not this README, `CLAUDE.md`, `docs/`, `tests/` or the
+workflow files. When you add, rename or remove a page or an asset, update the list in the same commit:
+`make check` fails when a page needs a file the list omits, and when any file in the working tree,
+tracked or not, is neither on the list nor internal (`CLAUDE.md`, `README.md`, `Makefile`, `CNAME`, the
+list itself, and everything in `docs/`, `tests/` and `association/`). Names that start with a dot are
+skipped. So a stray untracked file, such as a scratch note or a build folder, fails the gate until it
+is listed, moved out of the repository or deleted: build into a folder outside the repository.
+
+`CNAME` and `.nojekyll` are not part of the deployment. They stay in the repository so that the site
+can go back to being published from the branch root.
+
 ## Local preview
 
 ```bash
@@ -33,6 +50,8 @@ make serve          # http://127.0.0.1:8000/   (another port: make serve PORT=80
 Serves the repo like GitHub Pages does: any missing path (`/foo/bar`, `/place/x`, a missing image)
 gets the branded `404.html` with HTTP status 404, and `/place?id=x` redirects to `/place/?id=x`.
 Use it instead of `python3 -m http.server`, which shows Python's generic "Error response" page.
+It serves the working tree, so it also answers for files the site does not publish; `make check`
+tests a build of the published files.
 Open the printed `127.0.0.1` URL; `localhost` can reach a different server still running on `::1`.
 
 ## Before deploying

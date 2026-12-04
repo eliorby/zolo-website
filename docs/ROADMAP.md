@@ -15,7 +15,7 @@ The project is moving to one handoff kept outside the repo, this roadmap, and a 
 | 5 | Runtime layout | done, together with step 4: a verified full copy first; the standard layout with no exceptions, since no code in this repo reads or writes the runtime; an index maps every moved file from its old path to its new one |
 | 6 | Runtime README | done: a map of the private working folder outside the repo: what each part holds, and what is never done there |
 | 7 | Backups | done: the working folder outside the repo is copied off this machine every day, keeping each earlier version of a changed file and deleting nothing; the copy was checked file by file |
-| 8 | Repo `CLAUDE.md` from the template, with the auto-memory harvest and the repo settings | not started |
+| 8 | Repo `CLAUDE.md` from the template, with the auto-memory harvest and the repo settings | done: the repo `CLAUDE.md` is installed from the template, together with the repo's Claude Code settings; the earlier auto-memory notes were archived unchanged, outside the repo |
 | 9 | SPEC round | not started |
 | 10 | Close-out | not started |
 
@@ -36,6 +36,22 @@ In order of work; the conversion above comes first. Each item gives its order an
   - The five tags on GitHub match the local ones.
   - `make check-static`: 1678 passed. `make check`: 2261 passed, 0 failed.
 - **References:** tags `v1.0.0` to `v2.1.0`; commits `709fb14` and `4651133`; the session reports of 2026-11-09 (kept outside the repo).
+
+### 10. Publish only the site's public files
+- **Order and why now:** next. It is independent of items 2 to 9 and of the conversion's remaining steps, and it keeps its number so that the other items keep theirs. Now, because until this change the site served every tracked file, including this roadmap, the tests and the repository's internal instructions.
+- **Desired outcome:** the site serves only its pages, their assets and the files that crawlers and the app need. Internal files stay readable in the repository on GitHub, and are no longer on the site. Hosting stays on GitHub Pages, at no cost.
+- **Dependencies:** the repository's GitHub Pages source set to "GitHub Actions", a one-time settings change made with the first deployment.
+- **Acceptance criteria:**
+  - A list in the repository names every published file. On every push to `main`, a GitHub Actions workflow runs the quality gate, then deploys exactly the listed files.
+  - `make check` runs on a build of the listed files. It fails when a page needs a file the list omits, and when the list names an internal file.
+  - After the switch, on the live site:
+    - `/CLAUDE.md`, `/docs/ROADMAP.md` and `/tests/check_site.py` return 404;
+    - the home page and `/.well-known/assetlinks.json` are byte-identical to the repository's files;
+    - an unknown path gets the branded 404 page with status 404, and `/place?id=x` redirects to `/place/?id=x`;
+    - the custom domain and HTTPS still work.
+  - `CNAME` and `.nojekyll` stay in the repository, unchanged.
+- **Status:** in progress. The list, its build, the gate's checks and the deploy workflow are committed; the checks on the live site follow the first deployment.
+- **References:** `README.md` ("Before deploying"); `.github/workflows/site-check.yml`; `site_text_files` in `tests/check_site.py`.
 
 ### 2. Finish the read-only asset and metadata audit (P1)
 - **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
