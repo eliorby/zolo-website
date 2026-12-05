@@ -75,14 +75,14 @@ In order of work; the conversion above comes first. Each item gives its order an
 - **Dependencies:** the Zolo 2.0 screenshots and graphics, made outside this repository. They exist.
 - **Acceptance criteria:**
   - The carousel's slots and the hero show Zolo 2.0 screenshots, each landing page in its own language, with captions and alt text in English and Hebrew.
-  - The site's images are light by design. Whether the new screenshots are the light ones only, and what happens to today's dark variants, is the owner's decision.
+  - Each new landing image has a light and a dark 2.0 variant, as today's images do; only the link-preview cards are light by design (the owner, 2026-12-05).
   - The published images are converted to sRGB, listed in `site-files.txt` and within the gate's budgets.
-  - The metadata images keep their paths; whether the structured data names the 2.0 feature graphics is the owner's decision.
+  - The metadata images keep their paths; the structured data names the 2.0 banners under new file names, and today's feature graphics stay published, named by no page (the owner, 2026-12-05).
   - `docs/SPEC.md` describes the new images, and `make check-static`, `make check` and `git diff --check` pass.
   - A visual inspection at desktop and narrow mobile widths, in English and Hebrew, in each theme the pages serve.
   - The outputs and the copy are approved before the manual push.
   - After the push, the live landing pages serve the new images.
-- **Status:** not started (2026-12-04).
+- **Status:** in progress (2026-12-05): the 2.0 images, captions and alt text are committed locally; the owner's visual check and the push follow.
 - **References:** `docs/SPEC.md` ("Images and performance", "Theme, install buttons and analytics"); `CLAUDE.md` ("Invariants", "Metadata assets keep their paths"); the hero and the screenshot captions in `en/index.html` and `he/index.html`; item 8, the carousel's navigation, stays a separate item.
 
 ### Milestone cleanup

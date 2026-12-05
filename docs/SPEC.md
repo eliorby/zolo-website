@@ -55,7 +55,7 @@ The Pages source is "GitHub Actions": the site is the build that the `deploy-pag
 - **Format:** lines that start with `#` and blank lines are skipped. Every other line is a plain relative path: not absolute, with no `..`, no backslash and no leading or trailing space. The list is sorted and names no file twice. Each listed path is a regular file of the repository, reached through no symbolic link.
 - **Required entries:** every page, and four files that the checks read or that crawlers and the app fetch: `.well-known/assetlinks.json`, `assets/common/place.js`, `robots.txt` and `sitemap.xml`.
 - **The build:** `tests/build_site.py` copies each listed file, and nothing else, to the same path in a folder that is missing or empty. It sets every folder to mode 755 and every file to mode 644, whatever the umask: Pages rejects an artifact whose files aren't readable.
-- **Files no page uses:** nine listed files are used by no published page, script or stylesheet: the two App Store badges, four of the six Google Play badge files and the three `assets/common/ic_launcher*.webp` icons. They stay published: other sites may link to them directly.
+- **Files no page uses:** 31 listed files are used by no published page, script or stylesheet: the two App Store badges, four of the six Google Play badge files, the three `assets/common/ic_launcher*.webp` icons, the two feature graphics `assets/en/zolo_feature_graphic_en.jpg` and `assets/he/zolo_feature_graphic_he.jpg`, and the 20 landing images that the Zolo 2.0 images replaced (`map_01_*`, `map_02_*` and `place_details_*` under `assets/en/` and `assets/he/`). They stay published: other sites may link to them directly.
 
 **Decided** (the owner's decision of 2026-12-04; commit `9aaaec2`): an allowlist, one line per file, read by the build, the gate and people. Reason: a file that isn't listed isn't published, so an internal file can't reach the site by accident, and publishing a page or an asset is a visible one-line change.
 - Not a denylist: it publishes whatever nobody thought to exclude.
@@ -175,9 +175,9 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 
 **Helper pages.** The language redirects, the social redirects, `/place/` and the 404 page are `noindex,follow`. The redirects carry a full Open Graph set with the English link-preview card, except `/`, whose set has the Hebrew landing page's title and description and the Hebrew card. Their canonical links differ: `/`, `/privacy/`, `/terms/`, `/ig/`, `/fb/` and `/tt/` name themselves, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` ("Known limits").
 
-**Preview images** are 1200×630, JPEG or PNG. The two link-preview cards, the two feature graphics, `assets/common/icon_zolo.png` (the logo in the structured data) and `/favicon.ico` keep their paths: social and search caches hold their absolute URLs, so a changed preview image gets a new file name. The feature graphics are no longer preview images; each landing page's structured data still names its own language's one.
+**Preview images** are 1200×630, JPEG or PNG. The two link-preview cards, the two feature graphics, the two Zolo 2.0 banners, `assets/common/icon_zolo.png` (the logo in the structured data) and `/favicon.ico` keep their paths: social and search caches hold their absolute URLs, so a changed preview image gets a new file name. The feature graphics are no longer preview images, and no page names them.
 
-**Structured data.** Each landing page has one JSON-LD block with an `Organization` (its logo and the three social profiles) and a `MobileApplication` (Android, the Google Play install URL, a free offer in ILS, and the page's own URL).
+**Structured data.** Each landing page has one JSON-LD block with an `Organization` (its logo and the three social profiles) and a `MobileApplication` (Android, the Google Play install URL, a free offer in ILS, the page's own URL, and as its image its own language's Zolo 2.0 banner, a 1024×500 JPEG: `assets/en/zolo_feature_graphic_v2_en.jpg` or `assets/he/zolo_feature_graphic_v2_he.jpg`).
 
 **`sitemap.xml`** lists exactly the ten indexable pages, each with `en`, `he` and `x-default` alternates that include itself, and no `lastmod` in the future. It is edited by hand. **`robots.txt`** allows everything, names the sitemap and disallows nothing.
 
@@ -188,18 +188,28 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 - Not the 1024×500 Google Play feature graphic.
 - Not a new card under an old file name: caches would keep showing the old one.
 
+**Decided** (2026-12-05, the owner; the record is kept outside this repo): the structured data names the Zolo 2.0 banners under new file names, and the old feature graphics stay published at their paths. Reason: search caches keep an image under its URL.
+- Not a 2.0 banner under an old file name: caches would keep showing the old one.
+
 ## Images and performance
 
 - **Formats:** the landing pages' screenshots, mockups and logo are WebP, with no fallback. Light and dark variants are `<picture>` pairs, so a browser downloads one of them, and a script sets the hero's background image for the current theme.
+- **The landing images:** each landing page shows the Zolo 2.0 app in its own language, each picture in a light and a dark variant. The hero shows the app in a phone frame (`place_<lang>_<theme>_mockup_v1.webp`, 840×1777, with real transparency, which the hero's drop shadow needs) over a crop of the live map (`map_live_<lang>_<theme>_cropped_v1.webp`, 1080×960, shown from 860 px wide). Five screenshots follow, in the order of the app's story: the live map, a venue, the filters, planning an outing and what the map shows (`map_live`, `place`, `filters`, `plan` and `display`, each `<screen>_<lang>_<theme>_v1.webp`, 810×1755). They come from captures of the app made outside this repository, with a fictional catalog of venues, and are converted to sRGB before they are encoded.
+- **File names:** a landing image's name ends in a version (`_v1`). A changed picture gets the next version, so no cache keeps an old picture under a current name.
 - **Loading:** each landing page loads its hero mockup eagerly, with high priority, and its screenshots lazily.
 - **Budgets** (`tests/check_site.py`, lines 50–54): at most 250 KB for each image a landing page references, 1000 KB of light-theme images for each landing page, and 40 KB for an image shown at 64 px or less on any page.
 - **Hygiene:** an unreferenced raster image over 300 KB under `assets/` fails the gate, and no `.psd` file may sit under `assets/`.
-- **The screenshot carousel:** on screens narrower than 720 px, a landing page's screenshots form a horizontal swipe carousel that snaps to one screenshot per view (`assets/common/site.css`). Nothing scrolls it automatically. When the visitor asks for reduced motion, it doesn't snap. Changes to it are open work (`docs/ROADMAP.md`, item 8).
+- **The screenshot carousel:** on screens narrower than 720 px, a landing page's screenshots form a horizontal swipe carousel that snaps to one screenshot per view (`assets/common/site.css`). Nothing scrolls it automatically. When the visitor asks for reduced motion, it doesn't snap. Changes to it are open work (`docs/ROADMAP.md`, item 8). From 1000 px wide, the five screenshots stand in one row; between 720 and 999 px they wrap into rows.
 
 **Decided** (2026-09-15; the record is kept outside this repo): WebP page images, with `<picture>` for light and dark. Reason: browser support is near-universal, and only one variant downloads.
 
+**Decided** (2026-12-05, the owner; the record is kept outside this repo): the Zolo 2.0 landing images have light and dark variants, like the images they replaced; only the link-preview cards are light by design.
+
+**Decided** (2026-12-05, the owner; the record is kept outside this repo): versioned file names for the Zolo 2.0 landing images. Reason: a changed picture under a new name never shows stale from a cache.
+- Not content fingerprints: a version set by hand changes only when the picture does, so the trade-off below stands.
+
 **Accepted trade-offs** (decided 2026-09-15; the record is kept outside this repo):
-- A theme forced opposite to the operating system's downloads both hero variants, about 90 KB more: a static host can't avoid it.
+- A theme forced opposite to the operating system's downloads both hero variants, about 60 KB more: a static host can't avoid it.
 - No fingerprinted file names: on 2026-09-15 Pages served files with `max-age=600`, so a stale file cleared within ten minutes. Whether the Actions deployment sends the same header is unchecked ("Known limits").
 
 ## Theme, install buttons and analytics

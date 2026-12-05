@@ -218,6 +218,7 @@ header {
 
 main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);  /* the column keeps the page's width: the carousel's minimum width can't widen it */
   gap: 24px;
   margin-top: 6px;
 }
@@ -690,6 +691,13 @@ footer {
     height: 100%;
     width: auto;
     max-width: min(420px, 34vw);  /* optional */
+  }
+}
+
+/* Wide screens: the five screenshots in one row (auto-fit would leave the fifth alone on a second row) */
+@media (min-width: 1000px) {
+  .screenshots {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
