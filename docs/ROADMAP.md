@@ -2,28 +2,31 @@
 
 Plans and status for the zolo-deals.com website. This file is public: it holds no private plans, account details or personal notes.
 
-## Conversion to the standard project layout
+## Current state
 
-The project is moving to one handoff kept outside the repo, this roadmap, and a repo `CLAUDE.md` built from a template. Each step is its own round; exact wording and every move or deletion are approved before they happen.
+The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and legal pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link fallback `/place/` and the Android App Links file. On every push to `main`, GitHub Actions runs the quality gate, then deploys only the files `site-files.txt` lists (item 10). The landing pages show the Zolo 2.0 app (item 12), and every page's link preview is a 1200×630 card in its page's language, the Hebrew card for `/` and `/place/` (item 11). How the site behaves: `docs/SPEC.md`.
 
-| # | Step | Status |
+- **Conversion to the standard project layout:** done (2026-12-04): a handoff kept outside the repo, this roadmap, `docs/SPEC.md` and a repo `CLAUDE.md` from the template; its ten steps and their outcomes are in this file as of commit `e10b1aa`.
+
+## Roadmap
+
+### Milestone cleanup
+After item 12, and only when the owner starts it: the cleanup at the end of the conversion milestone, part by part.
+
+| # | Part | Status |
 |---|---|---|
-| 1 | Paths and names | done: no rename; every share-link contract reference points to `docs/share-link-contract.md` in the zolo-flutter repo |
-| 2 | Consolidation and handoff install | done: one consolidated handoff installed outside the repo; the ordered backlog below added |
-| 3 | Minimal consistency edits to the repo `CLAUDE.md` | not applicable: step 8 created the repo `CLAUDE.md` from the template |
-| 4 | Archive round | done: closed material (earlier handoffs and the step 2 drafts) archived unchanged, outside the repo |
-| 5 | Runtime layout | done, together with step 4: a verified full copy first; the standard layout with no exceptions, since no code in this repo reads or writes the runtime; an index maps every moved file from its old path to its new one |
-| 6 | Runtime README | done: a map of the private working folder outside the repo: what each part holds, and what is never done there |
-| 7 | Backups | done: the working folder outside the repo is copied off this machine every day, keeping each earlier version of a changed file and deleting nothing; the copy was checked file by file |
-| 8 | Repo `CLAUDE.md` from the template, with the auto-memory harvest and the repo settings | done: the repo `CLAUDE.md` is installed from the template, together with the repo's Claude Code settings; the earlier auto-memory notes were archived unchanged, outside the repo |
-| 9 | SPEC round | done: `docs/SPEC.md` added, written from an inventory of the docs and code and describing the site as it is; `CLAUDE.md` keeps the rules and points to it for behavior |
-| 10 | Close-out | done: the handoff outside the repo brought up to date; items 2 to 7 marked not applicable and replaced by item 12; the milestone cleanup added to the backlog |
+| 1 | Retrospective: what the milestone did against its aim, what cost the most, and the open issues carried forward | not started |
+| 2 | Runtime and roadmap: a consolidation of the handoff unless one has just run, closed material archived, and this roadmap set out in the standard layout | not started |
+| 3 | Data folder: an inventory, then any archive moves; live data and the backups the project relies on stay | not started |
+| 4 | Planning notes outside the repo: a new summary of everything still in force, then the superseded notes archived | not started |
+| 5 | Review notes outside the repo: a new summary, then the older notes archived | not started |
+| 6 | Auto-memory: notes that are stale or now covered by a rule removed, on the owner's approval | not started |
+| 7 | Cross-project: lessons put to the owner, ended work sessions cleaned up, and superseded records archived | not started |
+| 8 | Fresh start: planning and review restart from the new summaries | not started |
 
-## Backlog
+### Tasks
 
-In order of work; the conversion above comes first. Each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status and references; the milestone cleanup is instead a table of its parts, each with its status. Status is one of: not started, in progress, blocked, awaiting verification, awaiting decision, done, not applicable.
-
-### 1. Re-establish the repository and live state (P0)
+#### 1. Re-establish the repository and live state (P0)
 - **Order and why now:** first, because every later item starts from a known state.
 - **Desired outcome:** the checkout, the tags and the live site are known before any change.
 - **Dependencies:** none.
@@ -37,7 +40,7 @@ In order of work; the conversion above comes first. Each item gives its order an
   - `make check-static`: 1678 passed. `make check`: 2261 passed, 0 failed.
 - **References:** tags `v1.0.0` to `v2.1.0`; commits `709fb14` and `4651133`; the session reports of 2026-11-09 (kept outside the repo).
 
-### 10. Publish only the site's public files
+#### 10. Publish only the site's public files
 - **Order and why now:** before items 2 to 9, because the site served every tracked file, including this roadmap, the tests and the repository's internal instructions. It is independent of items 2 to 9 and of the conversion's remaining steps, and it keeps its number so that the other items keep theirs.
 - **Desired outcome:** the site serves only its pages, their assets and the files that crawlers and the app need. Internal files stay readable in the repository on GitHub, and are no longer on the site. Hosting stays on GitHub Pages, at no cost.
 - **Dependencies:** the repository's GitHub Pages source set to "GitHub Actions", a one-time settings change made with the first deployment.
@@ -57,7 +60,7 @@ In order of work; the conversion above comes first. Each item gives its order an
   - `CNAME` and `.nojekyll` are unchanged.
 - **References:** `site-files.txt`; `docs/SPEC.md` ("What the site publishes", "Deployment"); `README.md` ("Before deploying"); `.github/workflows/deploy-pages.yml` and `site-check.yml`; `tests/build_site.py`; `site_text_files` in `tests/check_site.py`; the `deploy-pages` run for `f9274e3` on GitHub.
 
-### 11. Link-preview cards
+#### 11. Link-preview cards
 - **Order and why now:** after item 10, and before the conversion's last step and items 2 to 9: the owner chose it on 2026-12-04, and it needs none of them. It keeps its number so that the other items keep theirs.
 - **Desired outcome:** every page's link preview shows a dedicated 1200×630 card in its page's language; the home page `/` and the share page `/place/` show the Hebrew card.
 - **Dependencies:** the two cards, made outside this repository.
@@ -69,7 +72,7 @@ In order of work; the conversion above comes first. Each item gives its order an
 - **Status:** done (2026-12-04): the cards and the preview tags are live since the push of 2026-12-04, and the files that push changed were byte-identical live. Shared in WhatsApp, `/place`, `/he` and `/en` showed their cards, and `/` showed the Hebrew card on a second phone; the first phone still showed the preview WhatsApp had stored for `/` before the push. Facebook and LinkedIn were not checked.
 - **References:** `docs/SPEC.md` ("Share links and `/place/`", "Metadata and search").
 
-### 12. Apply the 2.0 look
+#### 12. Apply the 2.0 look
 - **Order and why now:** next after the conversion's last step, and before the milestone cleanup and items 8 and 9: the owner chose it on 2026-12-04, with high priority. It replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist.
 - **Desired outcome:** the landing pages' screenshot carousel (its slots, captions and look) and their hero show the Zolo 2.0 app in its 2.0 design, in English and Hebrew, live on zolo-deals.com.
 - **Dependencies:** the Zolo 2.0 screenshots and graphics, made outside this repository. They exist.
@@ -82,24 +85,13 @@ In order of work; the conversion above comes first. Each item gives its order an
   - A visual inspection at desktop and narrow mobile widths, in English and Hebrew, in each theme the pages serve.
   - The outputs and the copy are approved before the manual push.
   - After the push, the live landing pages serve the new images.
-- **Status:** in progress (2026-12-05): the 2.0 images, captions and alt text are committed locally; the owner's visual check and the push follow.
+- **Status:** done (2026-12-06): the Zolo 2.0 images, captions and alt text are live since the push of `e10b1aa`.
+  - The owner approved the landing pages' renders before the push.
+  - After the push, the `deploy-pages` run succeeded; `/en/index.html`, `/he/index.html`, `/assets/common/site.css` and the 30 new images returned 200 and were byte-identical to the files at `e10b1aa`.
+  - At `e10b1aa`: `make check-static`: 1707 passed. `make check`: 2290 passed, 0 failed.
 - **References:** `docs/SPEC.md` ("Images and performance", "Theme, install buttons and analytics"); `CLAUDE.md` ("Invariants", "Metadata assets keep their paths"); the hero and the screenshot captions in `en/index.html` and `he/index.html`; item 8, the carousel's navigation, stays a separate item.
 
-### Milestone cleanup
-After item 12, and only when the owner starts it: the cleanup at the end of the conversion milestone, part by part.
-
-| # | Part | Status |
-|---|---|---|
-| 1 | Retrospective: what the milestone did against its aim, what cost the most, and the open issues carried forward | not started |
-| 2 | Runtime and roadmap: a consolidation of the handoff unless one has just run, closed material archived, and this roadmap set out in the standard layout | not started |
-| 3 | Data folder: an inventory, then any archive moves; live data and the backups the project relies on stay | not started |
-| 4 | Planning notes outside the repo: a new summary of everything still in force, then the superseded notes archived | not started |
-| 5 | Review notes outside the repo: a new summary, then the older notes archived | not started |
-| 6 | Auto-memory: notes that are stale or now covered by a rule removed, on the owner's approval | not started |
-| 7 | Cross-project: lessons put to the owner, ended work sessions cleaned up, and superseded records archived | not started |
-| 8 | Fresh start: planning and review restart from the new summaries | not started |
-
-### 2. Finish the read-only asset and metadata audit (P1)
+#### 2. Finish the read-only asset and metadata audit (P1)
 - **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
 - **Desired outcome:** an accurate inventory of every page's social metadata and of every image the site uses, with no change to the site.
 - **Dependencies:** none for the remaining checks.
@@ -117,7 +109,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
   - **Remaining:** the text metadata per route. The `/place/` link-preview review gave way to the owner's decision in item 11 (2026-12-04).
 - **References:** the asset audit report of 2026-10-12 (kept outside the repo); the budgets in `tests/check_site.py` (lines 50–54).
 
-### 3. Propose the smallest coherent asset system, then stop for approval (P2)
+#### 3. Propose the smallest coherent asset system, then stop for approval (P2)
 - **Order and why now:** third. Nothing is built before the direction is approved.
 - **Desired outcome:** an approved proposal for the site's images (the link previews are item 11).
 - **Dependencies:** item 2. Other inputs are tracked outside this file.
@@ -131,7 +123,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** item 2.
 
-### 4. Build the generator and templates (P3)
+#### 4. Build the generator and templates (P3)
 - **Order and why now:** after item 3 is approved.
 - **Desired outcome:** local, reproducible static outputs that work on GitHub Pages:
   - no paid service and no backend;
@@ -147,7 +139,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `tests/check_site.py` line 281.
 
-### 5. Capture current app screenshots (P4)
+#### 5. Capture current app screenshots (P4)
 - **Order and why now:** after item 3, which supplies the checklist.
 - **Desired outcome:** authentic screenshots of the current app for every state the checklist names, with no fabricated UI.
 - **Dependencies:** item 3's checklist. Other inputs are tracked outside this file.
@@ -155,7 +147,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** item 3.
 
-### 6. Generate and integrate the final assets (P5)
+#### 6. Generate and integrate the final assets (P5)
 - **Order and why now:** after items 4 and 5.
 - **Desired outcome:** the approved images are live on the site, with matching captions, alt text and metadata.
 - **Dependencies:** item 3 (approved), item 4 and item 5.
@@ -167,7 +159,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `tests/check_site.py` lines 50–54; the screenshot captions in `en/index.html` and `he/index.html`.
 
-### 7. Verify, review and deploy (P6)
+#### 7. Verify, review and deploy (P6)
 - **Order and why now:** after item 6.
 - **Desired outcome:** the new assets are reviewed, approved and live.
 - **Dependencies:** item 6, and approval of the outputs.
@@ -179,7 +171,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `README.md` ("Before deploying").
 
-### 8. Circular manual carousel navigation (P7)
+#### 8. Circular manual carousel navigation (P7)
 - **Order and why now:** after item 12 and the milestone cleanup, and only if approved.
 - **Desired outcome:** on manual navigation, the screenshot carousel wraps from last to first and from first to last.
 - **Dependencies:** a decision to do it.
@@ -188,10 +180,10 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
   - No autoplay.
   - Swipe, keyboard, focus and reduced-motion behaviour stay correct.
   - `make check` passes.
-- **Status:** awaiting decision (not approved).
+- **Status:** awaiting owner decision (2026-12-04): not approved.
 - **References:** `assets/common/site.css` (the carousel rules).
 
-### 9. iOS links, once an iOS app exists
+#### 9. iOS links, once an iOS app exists
 - **Order and why now:** last, because it waits for an iOS app.
 - **Desired outcome:** iPhone users get an App Store link, and `/place/` links open the app through Universal Links.
 - **Dependencies:** a real Apple Team ID and a published iOS app. Neither exists.
@@ -201,7 +193,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
   - The URL is added to `STORE_URLS` in `tests/check_site.py`, and the JSON-LD `operatingSystem` is updated.
   - After deploying, the file is checked through Apple's CDN (`https://app-site-association.cdn-apple.com/a/v1/zolo-deals.com`).
   - `make check` passes.
-- **Status:** blocked.
+- **Status:** blocked (2026-12-04): it waits for a real Apple Team ID and a published iOS app.
 - **References:** `docs/SPEC.md` ("Android App Links and iOS"); `tests/check_site.py` line 56.
 
 ## Unscheduled open issues
@@ -210,3 +202,10 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **The language redirects' canonical links differ.** `/`, `/privacy/` and `/terms/` name themselves as canonical, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` (`index.html:10`; `privacy/index.html:9`, `terms/index.html:9`, `accessibility/index.html:9` and `delete/index.html:9`). All five pages are `noindex`. The gate checks only that each has exactly one canonical (`tests/check_site.py:250`). Which form is right needs the owner's decision. Behavior: `docs/SPEC.md`, "Metadata and search".
 - **The 404 page's Hebrew install button reports English.** The `install_click` event takes its `language` from the page's `lang` attribute (`assets/common/site.js:7` and `:157`), and `404.html` is `lang="en"` (`404.html:2`), so the Google Play button in its Hebrew block (`404.html:110`) sends `language` `en`. The gate expects `en` for both of the page's buttons: it checks each button's `language` against the page's (`tests/check_site.py:1364`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Theme, install buttons and analytics".
 - **Four code comments are inexact.** `place/index.html:5` says nothing from the URL is written into the page, without the one exception that `assets/common/place.js:12-13` names: the validated `id` and `deal` reach the `href` of the Android "Open in Zolo" button. `Makefile:7` and `tests/check_site.py:5` call `--static` "static checks only", though it also runs the list, build and local-server checks. `place/index.html:35` calls the link-preview text bilingual, though only the description is (`place/index.html:36-37`): the preview title, `og:title`, is Hebrew only (`:33`), and the page's `<title>` is English (`:32`). The behavior is described in `docs/SPEC.md`, "Share links and `/place/`" and "The quality gate".
+
+## About this roadmap
+
+- **Order:** the milestone cleanup comes next, and only when the owner starts it. `### Tasks` holds the items that belong to no milestone phase: done items first, in the order they were finished, then the items that no longer apply, then open items in the order they will be done.
+- **Items:** each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status and references; the milestone cleanup is instead a table of its parts, each with its status.
+- **Status:** one line per item: one of not started, in progress, blocked, awaiting verification, awaiting owner decision, done, not applicable, with the date it was set (for done, the date it was finished).
+- **IDs:** an item keeps its number when its place changes, because other records cite it, and a new item takes the next free number. Items 1 to 8 also carry their earlier labels, P0 to P7, in their headings.
