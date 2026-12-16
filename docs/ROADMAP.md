@@ -184,7 +184,7 @@ After item 13, and only when the owner starts it: the cleanup at the end of the 
   - A visual inspection of both landing pages at desktop and narrow mobile widths, in English and Hebrew, light and dark.
   - The outputs are approved before the manual push.
   - After the push, the live landing pages serve the new images.
-- **Status:** not started (2026-12-16): the screenshots and graphics it needs exist.
+- **Status:** awaiting verification (2026-12-16): the carousel shows the Google Play listing's screenshots in English and Hebrew, light and dark, committed locally; the hero stays as it is, because it is already made from the Zolo 2.0 framed phone (the owner, 2026-12-16); the owner's look at the result and the push follow.
 - **References:** item 12; the hero and the screenshot carousel in `en/index.html` and `he/index.html`; `docs/SPEC.md` ("Images and performance"); item 8, the carousel's navigation, stays a separate item.
 
 #### 8. Circular manual carousel navigation

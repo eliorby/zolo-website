@@ -474,17 +474,8 @@ html[dir="rtl"] .hero-images-mockup {
   border: 1px solid var(--on-surface-border-color);
   border-radius: var(--radius-sm);
   box-shadow: 0 12px 22px rgba(0,0,0,0.08);
-  aspect-ratio: 6 / 13;   /* screenshot images are 1080x2340 */
+  aspect-ratio: 9 / 16;   /* screenshot images are 1080x1920 */
   overflow: hidden;       /* needed for object-fit: cover */
-}
-
-.shot figcaption {
-  text-align: center;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--on-background-muted-color);
-  padding: 0 4px;
 }
 
 .shot img {
