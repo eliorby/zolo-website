@@ -4,7 +4,7 @@ Plans and status for the zolo-deals.com website. This file is public: it holds n
 
 ## Current state
 
-The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and legal pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link fallback `/place/` and the Android App Links file. On every push to `main`, GitHub Actions runs the quality gate, then deploys only the files `site-files.txt` lists (item 10). The landing pages show the Zolo 2.0 app (item 12), and every page's link preview is a 1200×630 card in its page's language, the Hebrew card for `/` and `/place/` (item 11). How the site behaves: `docs/SPEC.md`.
+The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and legal pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link fallback `/place/` and the Android App Links file. On every push to `main`, GitHub Actions runs the quality gate, then deploys only the files `site-files.txt` lists (item 10). The landing pages show the Zolo 2.0 app (item 12), with the Google Play listing's screenshots in their screenshot carousel (item 13), and every page's link preview is a 1200×630 card in its page's language, the Hebrew card for `/` and `/place/` (item 11). How the site behaves: `docs/SPEC.md`.
 
 - **Conversion to the standard project layout:** done (2026-12-04): a handoff kept outside the repo, this roadmap, `docs/SPEC.md` and a repo `CLAUDE.md` from the template; its ten steps and their outcomes are in this file as of commit `e10b1aa`.
 
@@ -91,6 +91,22 @@ After item 13, and only when the owner starts it: the cleanup at the end of the 
   - At `e10b1aa`: `make check-static`: 1707 passed. `make check`: 2290 passed, 0 failed.
 - **References:** `docs/SPEC.md` ("Images and performance", "Theme, install buttons and analytics"); `CLAUDE.md` ("Invariants", "Metadata assets keep their paths"); the hero and the screenshot captions in `en/index.html` and `he/index.html`; item 8, the carousel's navigation, stays a separate item.
 
+#### 13. Play screenshot row and hero
+- **Order and why now:** after item 12, and before the milestone cleanup: the owner chose it, and its place, on 2026-12-15 and 2026-12-16, with `make check` before the push (the owner, 2026-12-16). The hero stays as it is (see Status).
+- **Desired outcome:** the landing pages' screenshot carousel shows the five Zolo 2.0 screenshots of the Google Play listing, each with a dark version for the dark theme, instead of today's five app screens with HTML captions; the hero, the large image at the top of the landing pages, stays as it is, because it is already made from the Zolo 2.0 framed phone (the owner, 2026-12-16). Both in English and Hebrew, live on zolo-deals.com.
+- **Dependencies:** the five Play listing screenshots in English and Hebrew, their dark versions, and the other Zolo 2.0 graphics, made outside this repository. They exist.
+- **Acceptance criteria:**
+  - The carousel shows the five screenshots in today's order: map live, place, filters, plan, display. Each landing page shows its language's set, light or dark by the page's theme, as today.
+  - The carousel's captions are removed: each screenshot's headline is inside the image, and its alt text carries the headline.
+  - The hero is made from the Zolo 2.0 screenshots and graphics, each landing page in its own language, with a light and a dark variant.
+  - The carousel's images are WebP at their display size. Every new image is converted to sRGB, listed in `site-files.txt` and within the gate's budgets.
+  - `docs/SPEC.md` describes the new images, and `make check-static`, `make check` and `git diff --check` pass.
+  - A visual inspection of both landing pages at desktop and narrow mobile widths, in English and Hebrew, light and dark.
+  - The outputs are approved before the manual push.
+  - After the push, the live landing pages serve the new images.
+- **Status:** done (2026-12-16): the carousel shows the Google Play listing's screenshots in English and Hebrew, light and dark, live since the push of `8d98191`; the hero stays as it is, because it is already made from the Zolo 2.0 framed phone (the owner, 2026-12-16).
+- **References:** item 12; the hero and the screenshot carousel in `en/index.html` and `he/index.html`; `docs/SPEC.md` ("Images and performance"); item 8, the carousel's navigation, stays a separate item.
+
 #### 2. Finish the read-only asset and metadata audit
 - **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
 - **Desired outcome:** an accurate inventory of every page's social metadata and of every image the site uses, with no change to the site.
@@ -171,22 +187,6 @@ After item 13, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `README.md` ("Before deploying").
 
-#### 13. Play screenshot row and hero
-- **Order and why now:** next, and before the milestone cleanup: the owner chose it, and its place, on 2026-12-15 and 2026-12-16. The carousel and the hero change in one round, with `make check` before the push (the owner, 2026-12-16).
-- **Desired outcome:** the landing pages' screenshot carousel shows the five Zolo 2.0 screenshots of the Google Play listing, each with a dark version for the dark theme, instead of today's five app screens with HTML captions; the hero, the large image at the top of the landing pages, is a new image made from the same Zolo 2.0 screenshots and graphics. Both in English and Hebrew, live on zolo-deals.com.
-- **Dependencies:** the five Play listing screenshots in English and Hebrew, their dark versions, and the other Zolo 2.0 graphics, made outside this repository. They exist.
-- **Acceptance criteria:**
-  - The carousel shows the five screenshots in today's order: map live, place, filters, plan, display. Each landing page shows its language's set, light or dark by the page's theme, as today.
-  - The carousel's captions are removed: each screenshot's headline is inside the image, and its alt text carries the headline.
-  - The hero is made from the Zolo 2.0 screenshots and graphics, each landing page in its own language, with a light and a dark variant.
-  - The carousel's images are WebP at their display size. Every new image is converted to sRGB, listed in `site-files.txt` and within the gate's budgets.
-  - `docs/SPEC.md` describes the new images, and `make check-static`, `make check` and `git diff --check` pass.
-  - A visual inspection of both landing pages at desktop and narrow mobile widths, in English and Hebrew, light and dark.
-  - The outputs are approved before the manual push.
-  - After the push, the live landing pages serve the new images.
-- **Status:** awaiting verification (2026-12-16): the carousel shows the Google Play listing's screenshots in English and Hebrew, light and dark, committed locally; the hero stays as it is, because it is already made from the Zolo 2.0 framed phone (the owner, 2026-12-16); the owner's look at the result and the push follow.
-- **References:** item 12; the hero and the screenshot carousel in `en/index.html` and `he/index.html`; `docs/SPEC.md` ("Images and performance"); item 8, the carousel's navigation, stays a separate item.
-
 #### 8. Circular manual carousel navigation
 - **Order and why now:** after item 12 and the milestone cleanup, and only if approved.
 - **Desired outcome:** on manual navigation, the screenshot carousel wraps from last to first and from first to last.
@@ -221,7 +221,7 @@ After item 13, and only when the owner starts it: the cleanup at the end of the 
 
 ## About this roadmap
 
-- **Order:** item 13 comes next, then the milestone cleanup, only when the owner starts it. `### Tasks` holds the items that belong to no milestone phase: done items first, in the order they were finished, then the items that no longer apply, then open items in the order they will be done.
+- **Order:** the milestone cleanup comes next, only when the owner starts it. `### Tasks` holds the items that belong to no milestone phase: done items first, in the order they were finished, then the items that no longer apply, then open items in the order they will be done.
 - **Items:** each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status and references; the milestone cleanup is instead a table of its parts, each with its status.
 - **Status:** one line per item: one of not started, in progress, blocked, awaiting verification, awaiting owner decision, done, not applicable, with the date it was set (for done, the date it was finished).
 - **IDs:** an item keeps its number when its place changes, because other records cite it, and a new item takes the next free number. Older records also cite items 1 to 8 by their earlier labels, P0 to P7.
