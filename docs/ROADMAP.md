@@ -11,7 +11,7 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
 ## Roadmap
 
 ### Milestone cleanup
-After item 12, and only when the owner starts it: the cleanup at the end of the conversion milestone, part by part.
+After item 13, and only when the owner starts it: the cleanup at the end of the conversion milestone, part by part.
 
 | # | Part | Status |
 |---|---|---|
@@ -26,7 +26,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 
 ### Tasks
 
-#### 1. Re-establish the repository and live state (P0)
+#### 1. Re-establish the repository and live state
 - **Order and why now:** first, because every later item starts from a known state.
 - **Desired outcome:** the checkout, the tags and the live site are known before any change.
 - **Dependencies:** none.
@@ -91,7 +91,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
   - At `e10b1aa`: `make check-static`: 1707 passed. `make check`: 2290 passed, 0 failed.
 - **References:** `docs/SPEC.md` ("Images and performance", "Theme, install buttons and analytics"); `CLAUDE.md` ("Invariants", "Metadata assets keep their paths"); the hero and the screenshot captions in `en/index.html` and `he/index.html`; item 8, the carousel's navigation, stays a separate item.
 
-#### 2. Finish the read-only asset and metadata audit (P1)
+#### 2. Finish the read-only asset and metadata audit
 - **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
 - **Desired outcome:** an accurate inventory of every page's social metadata and of every image the site uses, with no change to the site.
 - **Dependencies:** none for the remaining checks.
@@ -109,7 +109,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
   - **Remaining:** the text metadata per route. The `/place/` link-preview review gave way to the owner's decision in item 11 (2026-12-04).
 - **References:** the asset audit report of 2026-10-12 (kept outside the repo); the budgets in `tests/check_site.py` (lines 50–54).
 
-#### 3. Propose the smallest coherent asset system, then stop for approval (P2)
+#### 3. Propose the smallest coherent asset system, then stop for approval
 - **Order and why now:** third. Nothing is built before the direction is approved.
 - **Desired outcome:** an approved proposal for the site's images (the link previews are item 11).
 - **Dependencies:** item 2. Other inputs are tracked outside this file.
@@ -123,7 +123,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** item 2.
 
-#### 4. Build the generator and templates (P3)
+#### 4. Build the generator and templates
 - **Order and why now:** after item 3 is approved.
 - **Desired outcome:** local, reproducible static outputs that work on GitHub Pages:
   - no paid service and no backend;
@@ -139,7 +139,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `tests/check_site.py` line 281.
 
-#### 5. Capture current app screenshots (P4)
+#### 5. Capture current app screenshots
 - **Order and why now:** after item 3, which supplies the checklist.
 - **Desired outcome:** authentic screenshots of the current app for every state the checklist names, with no fabricated UI.
 - **Dependencies:** item 3's checklist. Other inputs are tracked outside this file.
@@ -147,7 +147,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** item 3.
 
-#### 6. Generate and integrate the final assets (P5)
+#### 6. Generate and integrate the final assets
 - **Order and why now:** after items 4 and 5.
 - **Desired outcome:** the approved images are live on the site, with matching captions, alt text and metadata.
 - **Dependencies:** item 3 (approved), item 4 and item 5.
@@ -159,7 +159,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `tests/check_site.py` lines 50–54; the screenshot captions in `en/index.html` and `he/index.html`.
 
-#### 7. Verify, review and deploy (P6)
+#### 7. Verify, review and deploy
 - **Order and why now:** after item 6.
 - **Desired outcome:** the new assets are reviewed, approved and live.
 - **Dependencies:** item 6, and approval of the outputs.
@@ -171,7 +171,23 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `README.md` ("Before deploying").
 
-#### 8. Circular manual carousel navigation (P7)
+#### 13. Play screenshot row and hero
+- **Order and why now:** next, and before the milestone cleanup: the owner chose it, and its place, on 2026-12-15 and 2026-12-16. The carousel and the hero change in one round, with `make check` before the push (the owner, 2026-12-16).
+- **Desired outcome:** the landing pages' screenshot carousel shows the five Zolo 2.0 screenshots of the Google Play listing, each with a dark version for the dark theme, instead of today's five app screens with HTML captions; the hero, the large image at the top of the landing pages, is a new image made from the same Zolo 2.0 screenshots and graphics. Both in English and Hebrew, live on zolo-deals.com.
+- **Dependencies:** the five Play listing screenshots in English and Hebrew, their dark versions, and the other Zolo 2.0 graphics, made outside this repository. They exist.
+- **Acceptance criteria:**
+  - The carousel shows the five screenshots in today's order: map live, place, filters, plan, display. Each landing page shows its language's set, light or dark by the page's theme, as today.
+  - The carousel's captions are removed: each screenshot's headline is inside the image, and its alt text carries the headline.
+  - The hero is made from the Zolo 2.0 screenshots and graphics, each landing page in its own language, with a light and a dark variant.
+  - The carousel's images are WebP at their display size. Every new image is converted to sRGB, listed in `site-files.txt` and within the gate's budgets.
+  - `docs/SPEC.md` describes the new images, and `make check-static`, `make check` and `git diff --check` pass.
+  - A visual inspection of both landing pages at desktop and narrow mobile widths, in English and Hebrew, light and dark.
+  - The outputs are approved before the manual push.
+  - After the push, the live landing pages serve the new images.
+- **Status:** not started (2026-12-16): the screenshots and graphics it needs exist.
+- **References:** item 12; the hero and the screenshot carousel in `en/index.html` and `he/index.html`; `docs/SPEC.md` ("Images and performance"); item 8, the carousel's navigation, stays a separate item.
+
+#### 8. Circular manual carousel navigation
 - **Order and why now:** after item 12 and the milestone cleanup, and only if approved.
 - **Desired outcome:** on manual navigation, the screenshot carousel wraps from last to first and from first to last.
 - **Dependencies:** a decision to do it.
@@ -205,7 +221,7 @@ After item 12, and only when the owner starts it: the cleanup at the end of the 
 
 ## About this roadmap
 
-- **Order:** the milestone cleanup comes next, and only when the owner starts it. `### Tasks` holds the items that belong to no milestone phase: done items first, in the order they were finished, then the items that no longer apply, then open items in the order they will be done.
+- **Order:** item 13 comes next, then the milestone cleanup, only when the owner starts it. `### Tasks` holds the items that belong to no milestone phase: done items first, in the order they were finished, then the items that no longer apply, then open items in the order they will be done.
 - **Items:** each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status and references; the milestone cleanup is instead a table of its parts, each with its status.
 - **Status:** one line per item: one of not started, in progress, blocked, awaiting verification, awaiting owner decision, done, not applicable, with the date it was set (for done, the date it was finished).
-- **IDs:** an item keeps its number when its place changes, because other records cite it, and a new item takes the next free number. Items 1 to 8 also carry their earlier labels, P0 to P7, in their headings.
+- **IDs:** an item keeps its number when its place changes, because other records cite it, and a new item takes the next free number. Older records also cite items 1 to 8 by their earlier labels, P0 to P7.
