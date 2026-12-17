@@ -10,20 +10,6 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
 
 ## Roadmap
 
-### Milestone cleanup
-After item 13, and only when the owner starts it: the cleanup at the end of the conversion milestone, part by part.
-
-| # | Part | Status |
-|---|---|---|
-| 1 | Retrospective: what the milestone did against its aim, what cost the most, and the open issues carried forward | not started |
-| 2 | Runtime and roadmap: a consolidation of the handoff unless one has just run, closed material archived, and this roadmap set out in the standard layout | not started |
-| 3 | Data folder: an inventory, then any archive moves; live data and the backups the project relies on stay | not started |
-| 4 | Planning notes outside the repo: a new summary of everything still in force, then the superseded notes archived | not started |
-| 5 | Review notes outside the repo: a new summary, then the older notes archived | not started |
-| 6 | Auto-memory: notes that are stale or now covered by a rule removed, on the owner's approval | not started |
-| 7 | Cross-project: lessons put to the owner, ended work sessions cleaned up, and superseded records archived | not started |
-| 8 | Fresh start: planning and review restart from the new summaries | not started |
-
 ### Tasks
 
 #### 1. Re-establish the repository and live state
@@ -187,6 +173,22 @@ After item 13, and only when the owner starts it: the cleanup at the end of the 
 - **Status:** not applicable (2026-12-04): item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
 - **References:** `README.md` ("Before deploying").
 
+### Milestone cleanup
+After item 13, and only when the owner starts it: the cleanup at the end of the conversion milestone, part by part.
+
+| # | Part | Status |
+|---|---|---|
+| 1 | Retrospective: what the milestone did against its aim, what cost the most, and the open issues carried forward | not started |
+| 2 | Runtime and roadmap: a consolidation of the handoff unless one has just run, closed material archived, and this roadmap set out in the standard layout | not started |
+| 3 | Data folder: an inventory, then any archive moves; live data and the backups the project relies on stay | not started |
+| 4 | Planning notes outside the repo: a new summary of everything still in force, then the superseded notes archived | not started |
+| 5 | Review notes outside the repo: a new summary, then the older notes archived | not started |
+| 6 | Auto-memory: notes that are stale or now covered by a rule removed, on the owner's approval | not started |
+| 7 | Cross-project: lessons put to the owner, ended work sessions cleaned up, and superseded records archived | not started |
+| 8 | Fresh start: planning and review restart from the new summaries | not started |
+
+### Tasks
+
 #### 8. Circular manual carousel navigation
 - **Order and why now:** after item 12 and the milestone cleanup, and only if approved.
 - **Desired outcome:** on manual navigation, the screenshot carousel wraps from last to first and from first to last.
@@ -221,7 +223,7 @@ After item 13, and only when the owner starts it: the cleanup at the end of the 
 
 ## About this roadmap
 
-- **Order:** the milestone cleanup comes next, only when the owner starts it. `### Tasks` holds the items that belong to no milestone phase: done items first, in the order they were finished, then the items that no longer apply, then open items in the order they will be done.
+- **Order:** the milestone cleanup comes next, only when the owner starts it. The roadmap lists the work in the order it ran and will run, so `### Tasks`, the items that belong to no milestone phase, appears twice: the group before the milestone cleanup holds the done items, in the order they were finished, then the items that no longer apply; the group after it holds the open items, in the order they will be done.
 - **Items:** each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status and references; the milestone cleanup is instead a table of its parts, each with its status.
 - **Status:** one line per item: one of not started, in progress, blocked, awaiting verification, awaiting owner decision, done, not applicable, with the date it was set (for done, the date it was finished).
 - **IDs:** an item keeps its number when its place changes, because other records cite it, and a new item takes the next free number. Older records also cite items 1 to 8 by their earlier labels, P0 to P7.
