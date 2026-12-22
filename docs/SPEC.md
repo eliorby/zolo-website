@@ -29,7 +29,7 @@ Its readers are people deciding whether to install the app, people who open a sh
 
 The site is static files that GitHub Pages serves at `https://zolo-deals.com`, at no cost. Nothing runs on a server for it: there is no backend, no server-side or runtime rendering and no server function, and every image is a committed static file.
 
-**Decided** (2026-10-19, and the owner's decision of 2026-11-09 for the free plan; the records are kept outside this repo): static files only, on GitHub Pages's free plan. Reason: the site needs no backend, and untrusted URL input stays in one small validated page, `/place/`.
+**Decided** (2026-10-19, and the owner's decision of 2026-11-09 for the free plan; the records are kept outside this repo): static files only, on GitHub Pages's free plan. Reason: the site needs no backend, and untrusted URL input changes what a page shows only on `/place/`, one small validated page.
 - Not paid hosting, a server function or runtime rendering of link previews: the site needs none of them.
 
 `https://zolo-deals.com` is the site's one host: every canonical URL, link preview, share link and the App Links file use it. Other hosts redirect to it; that redirect is configured outside this repository, and nothing in this repository checks it.
@@ -202,7 +202,7 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 
 - **Formats:** the landing pages' screenshots, mockups and logo are WebP, with no fallback. Light and dark variants are `<picture>` pairs, so a browser downloads one of them, and a script sets the hero's background image for the current theme.
 - **The landing images:** each landing page shows the Zolo 2.0 app in its own language, each picture in a light and a dark variant. The hero shows the app in a phone frame (`place_<lang>_<theme>_mockup_v1.webp`, 840×1777, with real transparency, which the hero's drop shadow needs) over a crop of the live map (`map_live_<lang>_<theme>_cropped_v1.webp`, 1080×960, shown from 860 px wide). Five screenshots follow, in the order of the app's story: the live map, a venue, the filters, planning an outing and what the map shows (`map_live`, `place`, `filters`, `plan` and `display`, each `<screen>_<lang>_<theme>_v2.webp`, 810×1440). They are made from the Google Play listing's screenshots: each screen's headline is inside its image, no caption stands under them, and each alt text gives the headline, then a description of the screen. The hero's pictures come from captures of the app with a fictional catalog of venues. All of them are made outside this repository and converted to sRGB before they are encoded.
-- **File names:** a landing image's name ends in a version (`_v1`). A changed picture gets the next version, so no cache keeps an old picture under a current name.
+- **File names:** a landing image's name ends in a version, such as `_v1` or `_v2`. A changed picture gets the next version, so no cache keeps an old picture under a current name.
 - **Loading:** each landing page loads its hero mockup eagerly, with high priority, and its screenshots lazily.
 - **Budgets** (`tests/check_site.py`, lines 50–54): at most 250 KB for each image a landing page references, 1000 KB of light-theme images for each landing page, and 40 KB for an image shown at 64 px or less on any page.
 - **Hygiene:** an unreferenced raster image over 300 KB under `assets/` fails the gate, and no `.psd` file may sit under `assets/`.

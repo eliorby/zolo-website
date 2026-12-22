@@ -212,10 +212,10 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
 The cleanup at the end of the conversion milestone, part by part, after item 14.
 
 1. **Retrospective.** Status: done (2026-12-22)
-2. **Inventory and fixes.** Status: in progress (2026-12-22)
-3. **Planning notes outside the repo.** Status: not started (2026-12-22)
-4. **Review notes outside the repo.** Status: not started (2026-12-22)
-5. **Apply the approved moves and fixes.** Status: not started (2026-12-22)
+2. **Inventory and fixes.** Status: done (2026-12-22)
+3. **Planning notes outside the repo.** Status: done (2026-12-22)
+4. **Review notes outside the repo.** Status: done (2026-12-22)
+5. **Apply the approved moves and fixes.** Status: done (2026-12-22)
 6. **Auto-memory.** Status: not applicable (2026-12-22)
 7. **Cross-project lessons and records.** Status: not started (2026-12-22)
 8. **Fresh start.** Status: not started (2026-12-22)
@@ -255,6 +255,7 @@ The cleanup at the end of the conversion milestone, part by part, after item 14.
 - **The language redirects' canonical links differ.** `/`, `/privacy/` and `/terms/` name themselves as canonical, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` (`index.html:10`; `privacy/index.html:9`, `terms/index.html:9`, `accessibility/index.html:9` and `delete/index.html:9`). All five pages are `noindex`. The gate checks only that each has exactly one canonical (`tests/check_site.py:250`). Which form is right needs the owner's decision. Behavior: `docs/SPEC.md`, "Metadata and search".
 - **The 404 page's Hebrew install button reports English.** The `install_click` event takes its `language` from the page's `lang` attribute (`assets/common/site.js:7` and `:157`), and `404.html` is `lang="en"` (`404.html:2`), so the Google Play button in its Hebrew block (`404.html:111`) sends `language` `en`. The gate expects `en` for both of the page's buttons: it checks each button's `language` against the page's (`tests/check_site.py:1576`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Theme, install buttons and analytics".
 - **Four code comments are inexact.** `place/index.html:5` says nothing from the URL is written into the page, without the one exception that `assets/common/place.js:12-13` names: the validated `id` and `deal` reach the `href` of the Android "Open in Zolo" button. `Makefile:7` and `tests/check_site.py:5` call `--static` "static checks only", though it also runs the list, build and local-server checks. `place/index.html:36` calls the link-preview text bilingual, though only the description is (`place/index.html:37-38`): the preview title, `og:title`, is Hebrew only (`:34`), and the page's `<title>` is English (`:33`). The behavior is described in `docs/SPEC.md`, "Share links and `/place/`" and "The quality gate".
+- **The gate's overflow check can fail without naming the element.** The check rightly fails when a page is wider than its screen (`tests/check_site.py:1150` and `:1558`, `scrollWidth` over `clientWidth`). But it names only the elements that stick out of `window.innerWidth` (`tests/check_site.py:730` and `:740`). Below 700 px the gate emulates a phone (`tests/check_site.py:894`), where `window.innerWidth` can grow with the content that is too wide, so the list of elements can be empty. Comparing with `document.documentElement.clientWidth` would name them. The gap costs search time, not safety. A fix needs the owner's decision. What the check covers: `docs/SPEC.md`, "The quality gate".
 
 ## About this roadmap
 
