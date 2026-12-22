@@ -1,7 +1,5 @@
 # Roadmap
 
-**Hold:** before Milestone cleanup, until the owner starts it (owner, 2026-12-04)
-
 Plans and status for the zolo-deals.com website. This file is public: it holds no private plans, account details or personal notes.
 
 ## Current state
@@ -113,14 +111,14 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
   - `docs/SPEC.md` and `CLAUDE.md` describe the new behavior in the same commit, `CLAUDE.md` in the exact text the owner approved.
   - The gate checks the new behavior, each new check is shown to fail on a planted regression, and `make check` passes.
   - After the push, the live site behaves this way.
-- **Status:** not started (2026-12-22)
+- **Status:** in progress (2026-12-22)
 - **Notes:**
   - The owner first asked about removing `fbclid` on 2026-11-28.
   - It changes a decision of 2026-09-15 and 2026-10-19: today, with JavaScript, the social redirects keep every incoming parameter (`docs/SPEC.md`, "Redirects and tracking routes"; `CLAUDE.md`, "Invariants", "Tracking routes").
 - **References:** `docs/SPEC.md` ("Pages and languages", "Redirects and tracking routes", "Share links and `/place/`", "Theme, install buttons and analytics"); `assets/common/site.js` and `assets/common/place.js`; the scripts in the language redirects and in `ig/index.html`, `fb/index.html` and `tt/index.html`; `tests/check_site.py`.
 
-1. **The owner approves the plan and texts.** Status: not started (2026-12-22)
-2. **Build, test and describe it.** Status: not started (2026-12-22)
+1. **The owner approves the plan and texts.** Status: done (2026-12-22)
+2. **Build, test and describe it.** Status: in progress (2026-12-22)
 3. **The owner's push, then the live check.** Status: not started (2026-12-22)
 
 #### 2. Finish the read-only asset and metadata audit
