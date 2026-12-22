@@ -544,6 +544,36 @@ def site_text_files():
             yield rel, f.read_text(encoding="utf-8", errors="replace")
 
 
+# A script that reads the URL must reach none of these: markup, script evaluation, navigation, a backend.
+SINKS = ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Function(",
+         "location.href =", "location.assign", "location.replace", "window.open", "setTimeout(\"",
+         "firebase", "firestore")
+
+
+def sinks_in(js):
+    return [w for w in SINKS if w.lower() in js.lower()]
+
+
+QUERY_SCRIPT = "/assets/common/query.js"
+
+
+def check_query_script(r, page, doc):
+    """The script that keeps only the site's own query parameters: on every page, and in the one place that works."""
+    p = page["path"]
+    scripts = doc.find("script")
+    tags = [el for el in scripts if "query.js" in (el["attrs"].get("src") or "")]
+    # exactly these attributes: async, defer or type=module would let the Google tag and the redirects run first
+    r.check(len(tags) == 1 and tags[0]["attrs"] == {"src": QUERY_SCRIPT} and tags[0]["parents"] == ["html", "head"],
+            "%s: one plain <script src=\"%s\"> in <head> (got %s)" % (p, QUERY_SCRIPT, [(el["attrs"], el["parents"]) for el in tags]))
+    at = tags[0]["uid"] if tags else -1   # uids follow the order of the start tags
+    if page.get("landing") or page.get("not_found") or page.get("share"):
+        google = [el["uid"] for el in scripts if "googletagmanager" in (el["attrs"].get("src") or "") or "gtag(" in el["text"]]
+        r.check(bool(google) and 0 <= at < min(google), "%s: query.js runs before the Google tag" % p)
+    if page.get("share"):
+        place = [el["uid"] for el in scripts if el["attrs"].get("src") == "/assets/common/place.js"]
+        r.check(len(place) == 1 and at > place[0], "%s: query.js runs after place.js, which reads the link as it arrived" % p)
+
+
 def check_share_link(r):
     r.section("share links (contract: /place/?id=<placeId>[&deal=<dealKey>])")
     js = read("assets/common/place.js")
@@ -554,10 +584,10 @@ def check_share_link(r):
     r.check('var SHARE_PATH = "%s";' % SHARE_PATH in js and 'var PACKAGE = "%s";' % APP_PACKAGE in js and 'var PLAY_URL = "%s";' % PLAY_URL in js,
             "place.js uses the contract path, package and Play listing")
     # Nothing from the URL may reach markup, script evaluation or navigation.
-    sinks = [w for w in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Function(",
-                         "location.href =", "location.assign", "location.replace", "window.open", "setTimeout(\"",
-                         "firebase", "firestore") if w.lower() in js.lower()]
+    sinks = sinks_in(js)
     r.check(not sinks, "place.js has no HTML/script/navigation sinks and no backend access (found %s)" % sinks)
+    sinks = sinks_in(read(QUERY_SCRIPT.lstrip("/")))
+    r.check(not sinks, "query.js has no HTML/script/navigation sinks and no backend access (found %s)" % sinks)
     r.check(js.count("setAttribute(\"href\"") == 1 and "intentUrl(link)" in js,
             "place.js writes exactly one attribute from the link: the intent href built from the validated id/deal")
 
@@ -669,6 +699,7 @@ def static_checks(r):
         check_page_a11y(r, page, doc)
         check_ctas(r, page, doc)
         check_json_ld(r, page, doc)
+        check_query_script(r, page, doc)
         if page.get("landing"):
             check_landing_payload(r, page, doc)
         if page.get("redirect"):
@@ -867,6 +898,11 @@ class Chrome:
         self.send("Page.navigate", {"url": url})
         self.wait_event("Page.loadEventFired")
 
+    def reload(self):
+        self.events = [m for m in self.events if m["method"] != "Page.loadEventFired"]
+        self.send("Page.reload")
+        self.wait_event("Page.loadEventFired")
+
     def wait_for_location_change(self, initial_path):
         """Helper pages redirect with location.replace() from an inline script; poll the URL."""
         end = time.monotonic() + REDIRECT_TIMEOUT
@@ -928,6 +964,7 @@ SHARE_CASES = [
     ("deal link", "?id=%s&deal=%s" % (SHARE_ID, SHARE_DEAL), "deal", (SHARE_ID, SHARE_DEAL)),
     ("any order; tracking params and fragment ignored", "?utm_source=whatsapp&deal=%s&fbclid=AbC&id=%s#top" % (SHARE_DEAL, SHARE_ID), "deal", (SHARE_ID, SHARE_DEAL)),
     ("percent-encoded ASCII is decoded before validation", "?id=%61b%2Dc_9", "place", ("ab-c_9", None)),
+    ("percent-encoded parameter name, with a foreign parameter", "?%69d=abc&fbclid=x", "place", ("abc", None)),
     ("64-character id", "?id=" + "a" * 64, "place", ("a" * 64, None)),
     ("65-character id", "?id=" + "a" * 65, "invalid", None),
     ("no query", "", "invalid", None),
@@ -941,6 +978,7 @@ SHARE_CASES = [
     ("repeated deal", "?id=abc&deal=%s&deal=%s" % (SHARE_DEAL, SHARE_DEAL), "invalid", None),
     ("malformed percent-encoding in id", "?id=%zz", "invalid", None),
     ("malformed percent-encoding in another parameter", "?id=abc&utm_source=%E0%A4%A", "invalid", None),
+    ("malformed percent-encoding in a foreign parameter", "?id=abc&x=%E0%A4%A", "invalid", None),
     ("encoded path separator", "?id=ab%2Fcd", "invalid", None),
     ("path traversal", "?id=..%2F..%2Fetc%2Fpasswd", "invalid", None),
     ("encoded query separators stay inside the value", "?id=abc%26deal%3D" + SHARE_DEAL, "invalid", None),
@@ -955,6 +993,19 @@ SHARE_CASES = [
     ("URL longer than 2048 characters", "?id=abc&pad=" + "x" * 2100, "invalid", None),
     ("the id itself is never rendered", "?id=%s&deal=%s" % (MARKER_ID, SHARE_DEAL), "deal", (MARKER_ID, SHARE_DEAL)),
 ]
+# What the address ends as, after /place/, for each case with a parameter besides id and deal. Written out by
+# hand, never computed. Every other case keeps the address it was opened with.
+SHARE_ADDRESSES = {
+    "any order; tracking params and fragment ignored": "?utm_source=whatsapp&deal=3f9a1c07&id=9qrxnqnI6TuYgvUfLTUK#top",
+    "percent-encoded parameter name, with a foreign parameter": "?%69d=abc",
+    "parameter names are case-sensitive": "",
+    "malformed percent-encoding in another parameter": "?id=abc&utm_source=%E0%A4%A",
+    "malformed percent-encoding in a foreign parameter": "?id=abc",
+    "injection in an unknown parameter": "?id=abc",
+    "redirect-style parameters": "?id=abc",
+    "environment/collection parameters": "?id=abc",
+    "URL longer than 2048 characters": "?id=abc",
+}
 
 SHARE_INFO_JS = r"""(() => {
   const vis = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
@@ -1044,7 +1095,18 @@ def share_checks(r, browser, origin):
         if "redirect" in what:
             time.sleep(0.3)
         r.check(browser.evaluate("location.pathname") == SHARE_PATH, "%s: the page did not navigate anywhere" % label)
+        address = browser.evaluate("location.href")
+        r.check(address == base + SHARE_ADDRESSES.get(what, query), "%s: only the link's own parameters and utm_* stay in the address (got %s)" % (label, address))
         r.check(not info["brokenImages"] and not problems, "%s: loads cleanly %s %s" % (label, info["brokenImages"], problems))
+
+    # a link that only someone else's parameter breaks: invalid as it arrived, the shared place at the cleaned address
+    for query in ("?id=abc&pad=" + "x" * 2100, "?id=abc&x=%E0%A4%A"):
+        opened = load(query)["state"]
+        browser.reload()
+        info = browser.evaluate(SHARE_INFO_JS)
+        address = browser.evaluate("location.href")
+        r.check(opened == "invalid" and info["state"] == "place" and info["open"] == [intent_for("abc")] and address == base + "?id=abc",
+                "%s%s: invalid when opened, the shared place after a reload (got %s, then %s at %s)" % (SHARE_PATH, query[:20], opened, info["state"], address))
 
     deal_q = "?id=%s&deal=%s" % (SHARE_ID, SHARE_DEAL)
     for name, ua in (("iPhone", IPHONE_UA), ("desktop", DESKTOP_UA)):
@@ -1150,6 +1212,156 @@ def share_checks(r, browser, origin):
         r.check(resp.status == 200 and resp.geturl() == origin + "/.well-known/assetlinks.json"
                 and resp.headers.get_content_type() == "application/json" and json.loads(body.decode("utf-8")) == json.loads(read(".well-known/assetlinks.json")),
                 "/.well-known/assetlinks.json is served as application/json with HTTP 200 and no redirect (locally)")
+
+
+# ---- The site's own query parameters (assets/common/query.js) ----
+# Every address below is written out by hand. Never compute one with the script's own rules: the check would
+# agree with whatever the script does.
+OPENED_WITH = "?fbclid=AbC&utm_source=check&gclid=G1&utm_campaign=A%2BB&mc_cid=x#top"
+ENDS_WITH = "?utm_source=check&utm_campaign=A%2BB#top"
+LANGUAGE_REDIRECTS = {"/": "/en/", "/privacy/": "/en/privacy/", "/terms/": "/en/terms/", "/delete/": "/en/delete/",
+                      "/accessibility/": "/en/accessibility/"}
+SOCIAL_REDIRECTS = {   # path and query only: the social redirects lose the fragment, an open issue (docs/ROADMAP.md)
+    "/ig/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=bio",
+    "/fb/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=page",
+    "/tt/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=bio",
+}
+QUERY_CASES = [
+    # (what, the address opened, the address at the end)
+    ("an encoded own name is ours, and stays encoded", "/en/?%75tm_source=x&fbclid=1", "/en/?%75tm_source=x"),
+    ("an own value with malformed encoding stays", "/en/?utm_source=%E0%A4%A&fbclid=1", "/en/?utm_source=%E0%A4%A"),
+    ("a foreign name with malformed encoding goes", "/en/?%E0%A4%A=1&utm_source=a", "/en/?utm_source=a"),
+    ("a foreign value with malformed encoding goes", "/en/?x=%zz&utm_source=a", "/en/?utm_source=a"),
+    ("names are case-sensitive", "/en/?UTM_SOURCE=a&utm_source=b", "/en/?utm_source=b"),
+    ("only names that start with utm_ are ours", "/en/?utm=1&xutm_source=2&utm-source=3&utm_=4", "/en/?utm_=4"),
+    ("a repeated own parameter stays repeated, in order", "/en/?utm_source=b&fbclid=1&utm_source=a", "/en/?utm_source=b&utm_source=a"),
+    ("kept values stay byte for byte", "/en/?x=1&utm_source=a+b&utm_medium=a%20b&utm_campaign=%D7%90%2bB&utm_term=c=d?e&utm_content=&utm_id",
+     "/en/?utm_source=a+b&utm_medium=a%20b&utm_campaign=%D7%90%2bB&utm_term=c=d?e&utm_content=&utm_id"),
+    ("only foreign parameters: the ? goes, the fragment stays", "/en/?fbclid=1&x=2#top", "/en/#top"),
+    ("only foreign parameters, no fragment: no lone ?", "/he/?fbclid=1", "/he/"),
+    ("a ? inside the fragment is not a query", "/en/?fbclid=1#a?b=1&c", "/en/#a?b=1&c"),
+    ("id and deal are not ours outside /place/", "/en/?id=abc&deal=3f9a1c07&utm_source=a", "/en/?utm_source=a"),
+    ("a missing path keeps utm_* only", "/does-not-exist?id=abc&deal=3f9a1c07&utm_source=a#section", "/does-not-exist?utm_source=a#section"),
+    ("a missing path that starts with //", "//missing.example/x?fbclid=1&utm_source=a#b", "//missing.example/x?utm_source=a#b"),
+]
+# Runs before a page's own scripts: records each history call, and the address when the Google tag's config line runs.
+QUERY_PROBE_JS = r"""(() => {
+  const seen = window.__seen = { calls: [], config: [] };
+  history.replaceState({ opened: 1 }, "");
+  for (const name of ["replaceState", "pushState"]) {
+    const original = history[name];
+    history[name] = function () { seen.calls.push(name); return original.apply(this, arguments); };
+  }
+  window.dataLayer = [];
+  window.dataLayer.push = function (entry) {
+    if (entry[0] === "config") seen.config.push({ href: location.href, calls: seen.calls.length });
+    return Array.prototype.push.apply(this, arguments);
+  };
+})()"""
+
+
+def document_requests(events):
+    """The address of every document request, in order, with its fragment."""
+    requests = [m["params"]["request"] for m in events
+                if m["method"] == "Network.requestWillBeSent" and m["params"].get("type") == "Document"]
+    return [q["url"] + q.get("urlFragment", "") for q in requests]
+
+
+def query_checks(r, browser, origin):
+    """Only the site's own query parameters stay in the address: on every page and redirect, for odd input, before
+    the Google tag, and with no reload and no history entry."""
+    r.section("browser: the site's own query parameters")
+    browser.set_width(390)
+    browser.set_user_agent(DESKTOP_UA)
+
+    def visit(address, leaves=None):
+        """Open an address with an empty storage and an English browser. Returns the address at the end, the
+        document requests and the uncaught exceptions. `leaves` is the path a redirect must leave first."""
+        browser.navigate(origin + "/robots.txt")   # not the same document, so that every visit loads its page
+        browser.evaluate("localStorage.clear(); 0")
+        browser.drain()
+        browser.navigate(origin + address)
+        end = time.monotonic() + REDIRECT_TIMEOUT
+        while True:
+            at = browser.evaluate("({ href: location.href, path: location.pathname, loaded: document.readyState === 'complete' })")
+            if (at["loaded"] and at["path"] != leaves) or time.monotonic() > end:
+                break
+            time.sleep(0.02)
+        events = browser.drain()
+        thrown = [x for x in runtime_problems(events, origin) if x.startswith("exception")]
+        return at["href"], document_requests(events), thrown
+
+    # ---- every page and redirect ----
+    for page in ALL_PAGES:
+        p = page["path"]
+        opened = origin + p + OPENED_WITH
+        if page.get("redirect"):
+            href, requested, thrown = visit(p + OPENED_WITH, leaves=p)
+            if p in SOCIAL_REDIRECTS:
+                want = origin + SOCIAL_REDIRECTS[p]
+                opened, href, requested = opened.split("#")[0], href.split("#")[0], [u.split("#")[0] for u in requested]
+            else:
+                want = origin + LANGUAGE_REDIRECTS[p] + ENDS_WITH
+            # The landing page cleans its own address, so only the request shows what the redirect passed on.
+            r.check(requested == [opened, want], "%s: the redirect requests the landing page with the site's own parameters only (got %s)" % (p, requested[1:]))
+        else:
+            query, kept = OPENED_WITH, ENDS_WITH
+            if page.get("share"):
+                query = "?fbclid=AbC&id=abc&gclid=G1&deal=3f9a1c07&utm_source=check&mc_cid=x#top"
+                kept = "?id=abc&deal=3f9a1c07&utm_source=check#top"
+            opened, want = origin + p + query, origin + p + kept
+            href, requested, thrown = visit(p + query)
+            r.check(requested == [opened], "%s: the address is cleaned without a reload (requests %s)" % (p, requested))
+        r.check(href == want and not thrown, "%s: only the site's own parameters stay in the address (got %s %s)" % (p, href, thrown))
+
+    # ---- odd input ----
+    for what, address, want in QUERY_CASES:
+        href, requested, thrown = visit(address)
+        r.check(href == origin + want and requested == [origin + address] and not thrown,
+                "query parameters: %s: %s (got %s, requests %s, %s)" % (what, want, href, requested, thrown))
+    href, _, _ = visit("/place/index.html?id=abc&deal=3f9a1c07&utm_source=a")
+    state = browser.evaluate("document.documentElement.getAttribute('data-share')")
+    r.check(href == origin + "/place/index.html?utm_source=a" and state == "invalid",
+            "/place/index.html: id and deal are not ours off the contract path, and the link stays invalid (got %s, %s)" % (href, state))
+
+    # ---- the language toggle passes on the cleaned address ----
+    for address, counterpart in (("/en/?fbclid=AbC&utm_source=check#top", "/he/?utm_source=check#top"),
+                                 ("/he/privacy/?utm_source=check&x=1#top", "/en/privacy/?utm_source=check#top")):
+        visit(address)
+        browser.evaluate("document.querySelector('[data-lang-btn]').click(); 0")
+        browser.wait_event("Page.loadEventFired")
+        requested = document_requests(browser.drain())
+        r.check(requested == [origin + counterpart], "%s: the language toggle requests %s (got %s)" % (address, counterpart, requested))
+
+    # ---- one history call, before the Google tag; none when nothing is to be removed ----
+    probe = browser.send("Page.addScriptToEvaluateOnNewDocument", {"source": QUERY_PROBE_JS})["identifier"]
+    seen_js = "({ href: location.href, state: history.state, calls: window.__seen.calls, config: window.__seen.config })"
+    for address, want in (("/en/?fbclid=AbC&utm_source=check#top", "/en/?utm_source=check#top"),
+                          ("/he/?fbclid=AbC&utm_source=check#top", "/he/?utm_source=check#top"),
+                          ("/404.html?fbclid=AbC&utm_source=check#top", "/404.html?utm_source=check#top"),
+                          ("/place/?fbclid=AbC&id=abc&utm_source=check#top", "/place/?id=abc&utm_source=check#top")):
+        visit(address)
+        seen = browser.evaluate(seen_js)
+        r.check(seen["config"] == [{"href": origin + want, "calls": 1}] and seen["calls"] == ["replaceState"],
+                "%s: the Google tag starts once, at the cleaned address, and no history call follows (%s)" % (address, seen))
+        r.check(seen["href"] == origin + want and seen["state"] == {"opened": 1}, "%s: the page's history state is kept (%s)" % (address, seen["state"]))
+    for address in ("/en/", "/en/?utm_source=a&utm_medium=b#x", "/place/?id=%s&deal=%s" % (SHARE_ID, SHARE_DEAL)):
+        visit(address)
+        seen = browser.evaluate(seen_js)
+        r.check(seen["href"] == origin + address and seen["calls"] == [], "%s: nothing to remove, so no history call (%s)" % (address, seen))
+    browser.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": probe})
+
+    # ---- without JavaScript the address stays, and the page works as it does without a query ----
+    browser.set_javascript(False)
+    for address in ("/en/?fbclid=AbC&utm_source=check#top", "/place/?fbclid=AbC&id=abc#top"):
+        browser.navigate(origin + address)
+        nojs = browser.evaluate("(() => { const shown = s => Array.from(document.querySelectorAll(s)).map(e => e.getBoundingClientRect())"
+                                ".filter(b => b.width > 0 && b.height > 0 && b.top < innerHeight).length;"
+                                " return { href: location.href, h1: shown('h1'), play: shown('a[data-cta]') }; })()")
+        r.check(nojs == {"href": origin + address, "h1": 1, "play": 1},
+                "%s: without JavaScript the address stays, with the headline and the install link in the first screen (%s)" % (address, nojs))
+    browser.set_javascript(True)
+    browser.drain()
 
 
 def find_chrome():
@@ -1317,7 +1529,7 @@ def browser_checks(r):
                 if p == "/":
                     browser.navigate(origin + "/?utm_source=check&x=1")
                     final = browser.wait_for_location_change(p)
-                    r.check("utm_source=check" in final and final.startswith(("/en/", "/he/")), "/: redirect preserves the query string (got %r)" % final)
+                    r.check(final in ("/en/?utm_source=check", "/he/?utm_source=check"), "/: redirect keeps utm_* and drops a foreign parameter (got %r)" % final)
                 r.check(not runtime_problems(browser.drain(), origin), "%s: no runtime problems during redirect" % p)
                 continue
 
@@ -1429,6 +1641,9 @@ def browser_checks(r):
         current = SHARE_PATH
         share_checks(r, browser, origin)
 
+        current = "query parameters"
+        query_checks(r, browser, origin)
+
     except Exception as e:  # keep the report useful when the browser layer itself breaks
         r.check(False, "browser checks ran to completion (while testing %s: %s: %s)" % (current, type(e).__name__, e))
         if browser:
@@ -1450,7 +1665,7 @@ def browser_checks(r):
 INTERNAL_DIRS = ("association", "docs", "tests")
 INTERNAL_FILES = ("CLAUDE.md", "CNAME", "Makefile", "README.md", LIST_NAME)
 # Files the checks read, or that crawlers and the app fetch though no page links to them.
-REQUIRED_FILES = (".well-known/assetlinks.json", "assets/common/place.js", "robots.txt", "sitemap.xml")
+REQUIRED_FILES = (".well-known/assetlinks.json", "assets/common/place.js", "assets/common/query.js", "robots.txt", "sitemap.xml")
 
 
 def is_internal(rel):

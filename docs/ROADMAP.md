@@ -111,15 +111,15 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
   - `docs/SPEC.md` and `CLAUDE.md` describe the new behavior in the same commit, `CLAUDE.md` in the exact text the owner approved.
   - The gate checks the new behavior, each new check is shown to fail on a planted regression, and `make check` passes.
   - After the push, the live site behaves this way.
-- **Status:** in progress (2026-12-22)
+- **Status:** awaiting verification (2026-12-22)
 - **Notes:**
   - The owner first asked about removing `fbclid` on 2026-11-28.
-  - It changes a decision of 2026-09-15 and 2026-10-19: today, with JavaScript, the social redirects keep every incoming parameter (`docs/SPEC.md`, "Redirects and tracking routes"; `CLAUDE.md`, "Invariants", "Tracking routes").
+  - It replaces a decision of 2026-09-15 and 2026-10-19, by which the social redirects kept every incoming parameter (`docs/SPEC.md`, "Redirects and tracking routes"; `CLAUDE.md`, "Invariants", "Tracking routes and query parameters").
 - **References:** `docs/SPEC.md` ("Pages and languages", "Redirects and tracking routes", "Share links and `/place/`", "Theme, install buttons and analytics"); `assets/common/site.js` and `assets/common/place.js`; the scripts in the language redirects and in `ig/index.html`, `fb/index.html` and `tt/index.html`; `tests/check_site.py`.
 
 1. **The owner approves the plan and texts.** Status: done (2026-12-22)
-2. **Build, test and describe it.** Status: in progress (2026-12-22)
-3. **The owner's push, then the live check.** Status: not started (2026-12-22)
+2. **Build, test and describe it.** Status: done (2026-12-22)
+3. **The owner's push, then the live check.** Status: awaiting verification (2026-12-22)
 
 #### 2. Finish the read-only asset and metadata audit
 - **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
@@ -260,10 +260,10 @@ The cleanup at the end of the conversion milestone, part by part, after item 14.
 
 ## Unscheduled open issues
 
-- **The social redirects drop the fragment.** With JavaScript, `/ig/`, `/fb/` and `/tt/` keep the incoming query parameters but drop the part of the link after `#` (`ig/index.html:108`, and the same line in `fb/index.html` and `tt/index.html`), while the language redirects keep it (`index.html:98`, and `privacy/index.html:92` and the same line in `terms/`, `delete/` and `accessibility/index.html`). The gate checks neither: it checks only that each redirect lands on a localized page, and that `/` keeps the query (`tests/check_site.py:1314-1320`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Redirects and tracking routes".
+- **The social redirects drop the fragment.** With JavaScript, `/ig/`, `/fb/` and `/tt/` pass on the site's own query parameters but drop the part of the link after `#` (`ig/index.html:109`, and the same line in `fb/index.html` and `tt/index.html`), while the language redirects keep it (`index.html:99`, and `privacy/index.html:93` and the same line in `terms/`, `delete/` and `accessibility/index.html`). The gate checks that the language redirects keep it (`tests/check_site.py:1304`), and compares only the path and the query for the social redirects (`tests/check_site.py:1301-1302`), so it checks nothing about their lost fragment. A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Redirects and tracking routes".
 - **The language redirects' canonical links differ.** `/`, `/privacy/` and `/terms/` name themselves as canonical, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` (`index.html:10`; `privacy/index.html:9`, `terms/index.html:9`, `accessibility/index.html:9` and `delete/index.html:9`). All five pages are `noindex`. The gate checks only that each has exactly one canonical (`tests/check_site.py:250`). Which form is right needs the owner's decision. Behavior: `docs/SPEC.md`, "Metadata and search".
-- **The 404 page's Hebrew install button reports English.** The `install_click` event takes its `language` from the page's `lang` attribute (`assets/common/site.js:7` and `:157`), and `404.html` is `lang="en"` (`404.html:2`), so the Google Play button in its Hebrew block (`404.html:110`) sends `language` `en`. The gate expects `en` for both of the page's buttons: it checks each button's `language` against the page's (`tests/check_site.py:1364`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Theme, install buttons and analytics".
-- **Four code comments are inexact.** `place/index.html:5` says nothing from the URL is written into the page, without the one exception that `assets/common/place.js:12-13` names: the validated `id` and `deal` reach the `href` of the Android "Open in Zolo" button. `Makefile:7` and `tests/check_site.py:5` call `--static` "static checks only", though it also runs the list, build and local-server checks. `place/index.html:35` calls the link-preview text bilingual, though only the description is (`place/index.html:36-37`): the preview title, `og:title`, is Hebrew only (`:33`), and the page's `<title>` is English (`:32`). The behavior is described in `docs/SPEC.md`, "Share links and `/place/`" and "The quality gate".
+- **The 404 page's Hebrew install button reports English.** The `install_click` event takes its `language` from the page's `lang` attribute (`assets/common/site.js:7` and `:157`), and `404.html` is `lang="en"` (`404.html:2`), so the Google Play button in its Hebrew block (`404.html:111`) sends `language` `en`. The gate expects `en` for both of the page's buttons: it checks each button's `language` against the page's (`tests/check_site.py:1576`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Theme, install buttons and analytics".
+- **Four code comments are inexact.** `place/index.html:5` says nothing from the URL is written into the page, without the one exception that `assets/common/place.js:12-13` names: the validated `id` and `deal` reach the `href` of the Android "Open in Zolo" button. `Makefile:7` and `tests/check_site.py:5` call `--static` "static checks only", though it also runs the list, build and local-server checks. `place/index.html:36` calls the link-preview text bilingual, though only the description is (`place/index.html:37-38`): the preview title, `og:title`, is Hebrew only (`:34`), and the page's `<title>` is English (`:33`). The behavior is described in `docs/SPEC.md`, "Share links and `/place/`" and "The quality gate".
 
 ## About this roadmap
 

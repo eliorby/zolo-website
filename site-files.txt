@@ -18,6 +18,7 @@ assets/common/ic_launcher_round.webp
 assets/common/icon_zolo.png
 assets/common/icon_zolo_96.webp
 assets/common/place.js
+assets/common/query.js
 assets/common/site.css
 assets/common/site.js
 assets/en/display_en_dark_v1.webp

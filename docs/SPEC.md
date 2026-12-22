@@ -53,7 +53,7 @@ The Pages source is "GitHub Actions": the site is the build that the `deploy-pag
 `site-files.txt` lists every file the site serves, one path per line, relative to the repository root. A file it doesn't list is not served. The list never names a file internal to the repository: `CLAUDE.md`, `README.md`, `Makefile`, `CNAME`, the list itself, anything in `docs/`, `tests/` or `association/`, and any path in which a name starts with a dot, except the top-level folder `.well-known/` (`is_internal` in `tests/check_site.py`).
 
 - **Format:** lines that start with `#` and blank lines are skipped. Every other line is a plain relative path: not absolute, with no `..`, no backslash and no leading or trailing space. The list is sorted and names no file twice. Each listed path is a regular file of the repository, reached through no symbolic link.
-- **Required entries:** every page, and four files that the checks read or that crawlers and the app fetch: `.well-known/assetlinks.json`, `assets/common/place.js`, `robots.txt` and `sitemap.xml`.
+- **Required entries:** every page, and five files that the checks read or that crawlers and the app fetch: `.well-known/assetlinks.json`, `assets/common/place.js`, `assets/common/query.js`, `robots.txt` and `sitemap.xml`.
 - **The build:** `tests/build_site.py` copies each listed file, and nothing else, to the same path in a folder that is missing or empty. It sets every folder to mode 755 and every file to mode 644, whatever the umask: Pages rejects an artifact whose files aren't readable.
 - **Files no page uses:** 51 listed files are used by no published page, script or stylesheet: the two App Store badges, four of the six Google Play badge files, the three `assets/common/ic_launcher*.webp` icons, the two feature graphics `assets/en/zolo_feature_graphic_en.jpg` and `assets/he/zolo_feature_graphic_he.jpg`, the 20 landing images that the Zolo 2.0 images replaced (`map_01_*`, `map_02_*` and `place_details_*` under `assets/en/` and `assets/he/`), and the 20 screenshots that the Google Play listing's screenshots replaced in the screenshot row (`<screen>_<lang>_<theme>_v1.webp` for `map_live`, `place`, `filters`, `plan` and `display`, under `assets/en/` and `assets/he/`). They stay published: other sites may link to them directly.
 
@@ -87,11 +87,18 @@ The `site-check` workflow (`.github/workflows/site-check.yml`) runs the same gat
 
 Every page under `/en/` has a counterpart at the same path under `/he/`, and the other way round. Hebrew pages are `lang="he" dir="rtl"`, with a Hebrew title and Hebrew button labels; English pages are `lang="en"`, left to right.
 
-**Language redirects.** `/`, `/privacy/`, `/terms/`, `/delete/` and `/accessibility/` pick a language and replace themselves with the matching page under `/en/` or `/he/`, keeping the query string and the fragment. They pick, in this order: the saved preference (`preferredLang` in the browser's local storage); Hebrew, when one of the browser's languages is `he` or starts with `he-`; English. Without JavaScript they refresh to the English page. They also show links to both languages.
+**Language redirects.** `/`, `/privacy/`, `/terms/`, `/delete/` and `/accessibility/` pick a language and replace themselves with the matching page under `/en/` or `/he/`, keeping the site's own query parameters (below) and the fragment. They pick, in this order: the saved preference (`preferredLang` in the browser's local storage); Hebrew, when one of the browser's languages is `he` or starts with `he-`; English. Without JavaScript they refresh to the English page. They also show links to both languages.
 
 **The saved preference.** With JavaScript, each localized page saves its own language as the preference when it loads, so a returning visitor's language redirect follows it.
 
-**The language toggle** on the localized pages goes to the counterpart page, keeping the query string and the fragment, and saves the new language as the preference. It maps `/en/<rest>` to `/he/<rest>` and back, adding a trailing slash when the path has none, and any other path to `/en/` or `/he/`.
+**The language toggle** on the localized pages goes to the counterpart page, keeping the site's own query parameters (below) and the fragment, and saves the new language as the preference. It maps `/en/<rest>` to `/he/<rest>` and back, adding a trailing slash when the path has none, and any other path to `/en/` or `/he/`.
+
+**The site's own query parameters.** With JavaScript, every page and redirect keeps only the site's own query parameters in its address. It removes every other one, such as the `fbclid` that Facebook adds to links, and the `gclid`, `gbraid` and `wbraid` of Google Ads. The decision and its reasons: "Redirects and tracking routes".
+- **Ours:** every parameter whose name starts with `utm_`, on every page; and `id` and `deal`, only on the exact path `/place/`.
+- **Names** are compared decoded, as `place.js` reads them, and are case-sensitive: `%69d` is `id`, and `UTM_SOURCE` isn't ours. A name with malformed encoding isn't ours.
+- **What stays** is the site's own parameters, byte for byte and in their order, repeated ones included, with the path and the fragment. The script never decodes a value. When no parameter is left, the `?` goes too.
+- **How and when:** `assets/common/query.js` loads synchronously in `<head>` and replaces the address in place, with no reload and no new history entry; when there is nothing to remove, it does nothing. It runs before the Google tag, which can count a later change of the address as a second page view. On `/place/` it runs after `place.js`, which decides on the link as it arrived. The redirects' own scripts and the language toggle read the address later, so they pass on the cleaned one.
+- **Limits:** without JavaScript, or when `query.js` fails to load, the address stays as it arrived ("Known limits").
 
 ## Redirects and tracking routes
 
@@ -103,14 +110,14 @@ Every page under `/en/` has a counterpart at the same path under `/he/`, and the
 | `/fb/` | `facebook` | `social` | `launch` | `page` |
 | `/tt/` | `tiktok` | `social` | `launch` | `bio` |
 
-- **With JavaScript:** the route keeps every incoming query parameter, adds each default the query lacks, and replaces itself with `/en/` or `/he/` and that query, re-encoded by the browser's `URLSearchParams`. It drops the fragment (the part of the URL after `#`), which the language redirects keep ("Known limits").
+- **With JavaScript:** the route keeps the site's own query parameters ("Pages and languages"), adds each default they lack, and replaces itself with `/en/` or `/he/` and that query, re-encoded by the browser's `URLSearchParams`. It drops the fragment (the part of the URL after `#`), which the language redirects keep ("Known limits").
 - **Without JavaScript:** the route refreshes to `/en/` with the four defaults, and the incoming parameters are lost ("Known limits"). Its links to both languages carry the defaults.
 
-**Decided** (2026-09-15 and 2026-10-19; the records are kept outside this repo): the tracking routes add their defaults and keep the incoming parameters, and their logic stays on `zolo-deals.com`. Reason: attribution without account-side logic.
+**Decided** (2026-12-17 and 2026-12-22, the owner; it replaces a decision of 2026-09-15 and 2026-10-19): the site keeps only its own query parameters, the tracking routes add their defaults to them, and that logic stays on `zolo-deals.com`. Reason: a clean address, and attribution without account-side logic. Not keeping every incoming parameter, as before: `fbclid` and the like stayed in the visible address. Not removing them after the Google tag has loaded: Analytics can count the change as a second page view.
 
 ## Share links and `/place/`
 
-The Zolo app shares one kind of link: `https://zolo-deals.com/place/?id=<placeId>[&deal=<dealKey>]`. The app owns its contract, `docs/share-link-contract.md` in the zolo-flutter repo, which sets the rules for `id`, `deal`, other parameters, encoding, length and the fragment. `assets/common/place.js` and the share constants at the top of `tests/check_site.py` mirror it.
+The Zolo app shares one kind of link: `https://zolo-deals.com/place/?id=<placeId>[&deal=<dealKey>]`. The app owns its contract, `docs/share-link-contract.md` in the zolo-flutter repo, which sets the rules for `id`, `deal`, other parameters, encoding, length and the fragment. `assets/common/place.js` and the share constants at the top of `tests/check_site.py` mirror it. `assets/common/query.js` names `id` and `deal` too: a parameter that the contract adds must be added there as well, or the address loses it.
 
 When the app is installed and its App Links are verified, Android opens the link in the app; the app's intent filter limits that to `/place` and `/place/` (the app's behavior, not checked here). Otherwise the browser shows `/place/`, a static page.
 
@@ -120,13 +127,13 @@ When the app is installed and its App Links are verified, Android opens the link
 - **invalid:** any other link: the generic message, with a notice that the link looks incomplete;
 - **generic:** without JavaScript.
 
-A link counts as valid only on the exact path `/place/`: `/place/index.html?id=…` shows the invalid message. Exactly one `<h1>` is visible. The site never looks up a place or a deal: it has no data access.
+A link counts as valid only on the exact path `/place/`: `/place/index.html?id=…` shows the invalid message. A link that only someone else's parameter breaks, by its malformed encoding or its length, shows the invalid message when it is opened and the shared place or deal after a reload: by then the address has lost that parameter. Exactly one `<h1>` is visible. The site never looks up a place or a deal: it has no data access.
 
 **Nothing from the URL is written into the page** as text or markup. `place.js` sets attributes on `<html>` (`data-share`, `data-lang`, `lang`, `dir`) and the document title from its own fixed values, and the page's CSS shows the matching copy. The link's validated `id` and `deal` reach exactly one attribute: the `href` of the Android "Open in Zolo" button.
 
 - **"Open in Zolo":** shown only on an Android browser with a valid link. Its `intent://` URL has a fixed host, path, package (`com.zolo.deals`) and Google Play fallback, and carries only the validated `id` and `deal`. The visitor taps it: the page never opens the app by itself, has no deferred deep linking and never navigates on its own. On iPhone and desktop browsers it stays hidden, and the page shows no App Store link.
 - **Google Play:** one badge per language block, visible without scrolling, with the placement `share` ("Theme, install buttons and analytics"). A link to that language's home page (`/en/` or `/he/`) keeps the page from being a dead end, and the brand links to `/`.
-- **Language:** in this order, the saved preference, Hebrew when the browser prefers it, and English, as on the language redirects. The page's own language toggle switches the copy in place, keeps the exact shared URL, saves the preference and keeps focus on the toggle; the theme label follows the language.
+- **Language:** in this order, the saved preference, Hebrew when the browser prefers it, and English, as on the language redirects. The page's own language toggle switches the copy in place, leaves the address as it is, saves the preference and keeps focus on the toggle; the theme label follows the language.
 - **Before the page is drawn:** `place.js` loads synchronously in `<head>`, so the language and the message are set before the page is drawn, and so is a saved dark or light theme.
 - **Without JavaScript:** English, the generic message, the Google Play badge visible without scrolling, and no buttons: the theme, language and "Open in Zolo" buttons need JavaScript and are hidden.
 - **Keyboard:** the Tab order is skip link, theme, language, "Open in Zolo", Google Play, and a focused "Open in Zolo" or Google Play link shows an outline.
@@ -247,7 +254,7 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 - it omits a page or a required file;
 - a file in the working tree, tracked or not, is neither listed nor internal. Names that start with a dot are skipped at every depth, and their folders never entered, except the top-level `.well-known/`; a folder that is a symbolic link counts as a file.
 
-**Static checks**, on the build: each page's metadata, language attributes and install buttons; that every local reference exists in the build, so a page that needs a file the site doesn't publish fails; image `alt` text and dimensions; the budgets and the hygiene rule ("Images and performance"); real `href` values, and `rel="noopener"` on links that open a new tab; a skip link and its target; unique ids; one `<h1>` on the indexable pages and the 404 page; `type="button"` and accessible names on controls, and no nested controls; no relative URLs on the 404 page and `/place/`; the landing pages' structured data; `sitemap.xml` and `robots.txt`; the share-link rules; and the association files.
+**Static checks**, on the build: each page's metadata, language attributes and install buttons; that every local reference exists in the build, so a page that needs a file the site doesn't publish fails; image `alt` text and dimensions; the budgets and the hygiene rule ("Images and performance"); real `href` values, and `rel="noopener"` on links that open a new tab; a skip link and its target; unique ids; one `<h1>` on the indexable pages and the 404 page; `type="button"` and accessible names on controls, and no nested controls; no relative URLs on the 404 page and `/place/`; the landing pages' structured data; `sitemap.xml` and `robots.txt`; the tag of `query.js`, once in the `<head>` of every page, before the Google tag and after `place.js`; the share-link rules; a word scan of `place.js` and `query.js` for code that writes markup, runs strings as code, navigates or reaches a backend; and the association files.
 
 **The share-link scans** (no competing share scheme, no hard-coded shared-link URL, no App Store link) read the text files of the build: every `.html`, `.js`, `.css`, `.json`, `.xml` and `.txt` file, and for App Store links its `.html` files. A share-scheme string in a file the site doesn't publish doesn't fail them.
 
@@ -256,9 +263,10 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 **Browser checks**, in headless Chrome against that server:
 - each page loads with no uncaught exception, console error or failed request; a missing image counts, though the 404 page's body loads;
 - no horizontal overflow at 320, 390, 768 and 1280 px on the landing pages, the 404 page and `/place/`, and at 320 and 1280 px on the legal pages;
-- the redirects land on a localized page, and `/` keeps the query;
+- the redirects land on a localized page;
+- the site's own query parameters ("Pages and languages"): the address that every page and redirect ends at; the address that each redirect and the language toggle requests; odd and malformed names and values; no reload, one history call before the Google tag starts, and none when there is nothing to remove; and the unchanged address without JavaScript. The fragment that the social redirects drop is left out ("Known limits");
 - the install buttons' `install_click` events, the theme cycle, the language toggle, the Tab order and focus outlines, and the landing pages and `/place/` without JavaScript;
-- `/place/` with 30 valid, malformed and hostile links, on Android, iPhone and desktop browsers and in both languages;
+- `/place/` with 32 valid, malformed and hostile links, each with the address it ends at, on Android, iPhone and desktop browsers and in both languages; and a reload of two links that only a foreign parameter breaks;
 - the branded 404 page at any depth.
 
 **Offline.** The browser resolves no external host, so the run reaches no external service, analytics included, and is deterministic. The English landing page's request for the Google tag must fail to resolve, which proves the isolation, and any external request that reaches the network fails the gate.
@@ -276,6 +284,7 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 
 ## Known limits
 
+- **Query parameters without JavaScript,** or when `query.js` fails to load: the address keeps every parameter it arrived with, because only a script can change a static page's address ("Pages and languages").
 - **The social redirects without JavaScript** drop the visitor's incoming parameters: their fallback is a `<meta http-equiv="refresh">` with a fixed target, which can't carry the incoming query ("Redirects and tracking routes").
 - **The social redirects with JavaScript** drop the fragment, which the language redirects keep: an open issue (`docs/ROADMAP.md`, "Unscheduled open issues").
 - **The language redirects' canonical links** differ between pages ("Metadata and search"): an open issue (`docs/ROADMAP.md`, "Unscheduled open issues").
