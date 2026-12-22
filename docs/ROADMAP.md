@@ -61,6 +61,92 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
 - **Notes:** the cards and the preview tags are live since the push of 2026-12-04, and the files that push changed were byte-identical live. Shared in WhatsApp, `/place`, `/he` and `/en` showed their cards, and `/` showed the Hebrew card on a second phone; the first phone still showed the preview WhatsApp had stored for `/` before the push. Facebook and LinkedIn were not checked.
 - **References:** `docs/SPEC.md` ("Share links and `/place/`", "Metadata and search").
 
+#### 2. Finish the read-only asset and metadata audit
+- **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
+- **Desired outcome:** an accurate inventory of every page's social metadata and of every image the site uses, with no change to the site.
+- **Dependencies:** none for the remaining checks.
+- **Acceptance criteria:**
+  - **Per route:** `og:title`, `og:description`, `og:url` and `og:image` (with its dimensions and type), the Twitter metadata, canonical and hreflang, and the JSON-LD image references.
+  - **Images:** every image reference in HTML, CSS and JS, with each asset's dimensions, size, variants and duplicates.
+  - **Asset hygiene:** imagery that shows the previous app version, unreferenced files, and the gate's limits.
+  - **`/place/`:** its static link preview, compared with the language of the message that shares it.
+  - **Roles:** which files are live dependencies, source masters, store or social-only assets, or unused.
+- **Status:** dropped (2026-12-04)
+- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository. The remaining check below lapses with it.
+  - **Done** (2026-10-12, at `ccb3177`):
+    - image references and roles; dimensions, sizes, formats and variants; lineage;
+    - imagery of the previous app version; unreferenced files; the gate's limits;
+    - the `og:image`, `twitter:image` and JSON-LD image references.
+  - **Remaining:** the text metadata per route. The `/place/` link-preview review gave way to the owner's decision in item 11 (2026-12-04).
+- **References:** the asset audit report of 2026-10-12 (kept outside the repo); the budgets in `tests/check_site.py` (lines 50–54).
+
+#### 3. Propose the smallest coherent asset system, then stop for approval
+- **Order and why now:** third. Nothing is built before the direction is approved.
+- **Desired outcome:** an approved proposal for the site's images (the link previews are item 11).
+- **Dependencies:** item 2. Other inputs are tracked outside this file.
+- **Acceptance criteria:** the proposal covers:
+  - the asset families that live pages need;
+  - the source and master structure, templates, a deterministic local generator, export formats and dimensions, a manifest, file names and the regeneration command;
+  - copy and visual options for the home page;
+  - an exact screenshot checklist: screen, app state, language, theme, map and sheet state, orientation and status bar.
+
+  No final design, metadata change or broad asset replacement happens before approval.
+- **Status:** dropped (2026-12-04)
+- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
+- **References:** item 2.
+
+#### 4. Build the generator and templates
+- **Order and why now:** after item 3 is approved.
+- **Desired outcome:** local, reproducible static outputs that work on GitHub Pages:
+  - no paid service and no backend;
+  - source images replaceable without rebuilding every export by hand;
+  - existing file paths kept where practical.
+- **Dependencies:** item 3, approved.
+- **Acceptance criteria:**
+  - One documented command generates the outputs from the masters.
+  - Exports are converted to sRGB.
+  - Link-preview images are JPEG or PNG (the gate rejects WebP).
+  - The tooling is chosen after inspecting what the repository and machine already have, for example local HTML and CSS rendered by headless Chrome, or SVG.
+  - `make check` passes.
+- **Status:** dropped (2026-12-04)
+- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
+- **References:** `tests/check_site.py` line 281.
+
+#### 5. Capture current app screenshots
+- **Order and why now:** after item 3, which supplies the checklist.
+- **Desired outcome:** authentic screenshots of the current app for every state the checklist names, with no fabricated UI.
+- **Dependencies:** item 3's checklist. Other inputs are tracked outside this file.
+- **Acceptance criteria:** every checklist entry is captured in each language and theme it names.
+- **Status:** dropped (2026-12-04)
+- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
+- **References:** item 3.
+
+#### 6. Generate and integrate the final assets
+- **Order and why now:** after items 4 and 5.
+- **Desired outcome:** the approved images are live on the site, with matching captions, alt text and metadata.
+- **Dependencies:** item 3 (approved), item 4 and item 5.
+- **Acceptance criteria:**
+  - The outputs are optimised within the gate's budgets: at most 250 KB per landing image, 1000 KB of light-theme payload per landing page, and 40 KB for icons shown at 64 px or less.
+  - Captions, alt text and metadata are updated in EN and HE, and the manifest and docs are updated.
+  - Semantic tests cover dimensions, route metadata, asset references and outdated content, without pixel-perfect assertions.
+  - `make check` passes.
+- **Status:** dropped (2026-12-04)
+- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
+- **References:** `tests/check_site.py` lines 50–54; the screenshot captions in `en/index.html` and `he/index.html`.
+
+#### 7. Verify, review and deploy
+- **Order and why now:** after item 6.
+- **Desired outcome:** the new assets are reviewed, approved and live.
+- **Dependencies:** item 6, and approval of the outputs.
+- **Acceptance criteria:**
+  - `make check-static`, `make check` and `git diff --check` pass.
+  - A visual inspection at desktop and narrow mobile widths, in EN and HE, in light and dark.
+  - The outputs are approved before the manual push.
+  - After the push, the live site, the `/place/` metadata and the rendered link previews are verified, allowing for WhatsApp, Facebook and LinkedIn caches, and the results are recorded.
+- **Status:** dropped (2026-12-04)
+- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
+- **References:** `README.md` ("Before deploying").
+
 #### 12. Apply the 2.0 look
 - **Order and why now:** next after the conversion's last step, and before the milestone cleanup and items 8 and 9: the owner chose it on 2026-12-04, with high priority. It replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist.
 - **Desired outcome:** the landing pages' screenshot carousel (its slots, captions and look) and their hero show the Zolo 2.0 app in its 2.0 design, in English and Hebrew, live on zolo-deals.com.
@@ -113,135 +199,40 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
   - After the push, the live site behaves this way.
 - **Status:** awaiting verification (2026-12-22)
 - **Notes:**
+  - Live since the push of `43602c5` on 2026-12-22: the 21 published files it changed were byte-identical live, and `/en/?utm_source=test&fbclid=AbC` opened with only `utm_source=test` left in its address. One check is open: that Google Analytics shows this visit under the source "test".
   - The owner first asked about removing `fbclid` on 2026-11-28.
   - It replaces a decision of 2026-09-15 and 2026-10-19, by which the social redirects kept every incoming parameter (`docs/SPEC.md`, "Redirects and tracking routes"; `CLAUDE.md`, "Invariants", "Tracking routes and query parameters").
-- **References:** `docs/SPEC.md` ("Pages and languages", "Redirects and tracking routes", "Share links and `/place/`", "Theme, install buttons and analytics"); `assets/common/site.js` and `assets/common/place.js`; the scripts in the language redirects and in `ig/index.html`, `fb/index.html` and `tt/index.html`; `tests/check_site.py`.
+- **References:** `docs/SPEC.md` ("Pages and languages", "Redirects and tracking routes", "Share links and `/place/`", "Theme, install buttons and analytics"); `assets/common/query.js`, `assets/common/site.js` and `assets/common/place.js`; the scripts in the language redirects and in `ig/index.html`, `fb/index.html` and `tt/index.html`; `tests/check_site.py`.
 
 1. **The owner approves the plan and texts.** Status: done (2026-12-22)
 2. **Build, test and describe it.** Status: done (2026-12-22)
 3. **The owner's push, then the live check.** Status: awaiting verification (2026-12-22)
 
-#### 2. Finish the read-only asset and metadata audit
-- **Order and why now:** second, because the asset system (items 3 to 7) is designed from it.
-- **Desired outcome:** an accurate inventory of every page's social metadata and of every image the site uses, with no change to the site.
-- **Dependencies:** none for the remaining checks.
-- **Acceptance criteria:**
-  - **Per route:** `og:title`, `og:description`, `og:url` and `og:image` (with its dimensions and type), the Twitter metadata, canonical and hreflang, and the JSON-LD image references.
-  - **Images:** every image reference in HTML, CSS and JS, with each asset's dimensions, size, variants and duplicates.
-  - **Asset hygiene:** imagery that shows the previous app version, unreferenced files, and the gate's limits.
-  - **`/place/`:** its static link preview, compared with the language of the message that shares it.
-  - **Roles:** which files are live dependencies, source masters, store or social-only assets, or unused.
-- **Status:** not applicable (2026-12-04)
-- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository. The remaining check below lapses with it.
-  - **Done** (2026-10-12, at `ccb3177`):
-    - image references and roles; dimensions, sizes, formats and variants; lineage;
-    - imagery of the previous app version; unreferenced files; the gate's limits;
-    - the `og:image`, `twitter:image` and JSON-LD image references.
-  - **Remaining:** the text metadata per route. The `/place/` link-preview review gave way to the owner's decision in item 11 (2026-12-04).
-- **References:** the asset audit report of 2026-10-12 (kept outside the repo); the budgets in `tests/check_site.py` (lines 50–54).
-
-#### 3. Propose the smallest coherent asset system, then stop for approval
-- **Order and why now:** third. Nothing is built before the direction is approved.
-- **Desired outcome:** an approved proposal for the site's images (the link previews are item 11).
-- **Dependencies:** item 2. Other inputs are tracked outside this file.
-- **Acceptance criteria:** the proposal covers:
-  - the asset families that live pages need;
-  - the source and master structure, templates, a deterministic local generator, export formats and dimensions, a manifest, file names and the regeneration command;
-  - copy and visual options for the home page;
-  - an exact screenshot checklist: screen, app state, language, theme, map and sheet state, orientation and status bar.
-
-  No final design, metadata change or broad asset replacement happens before approval.
-- **Status:** not applicable (2026-12-04)
-- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
-- **References:** item 2.
-
-#### 4. Build the generator and templates
-- **Order and why now:** after item 3 is approved.
-- **Desired outcome:** local, reproducible static outputs that work on GitHub Pages:
-  - no paid service and no backend;
-  - source images replaceable without rebuilding every export by hand;
-  - existing file paths kept where practical.
-- **Dependencies:** item 3, approved.
-- **Acceptance criteria:**
-  - One documented command generates the outputs from the masters.
-  - Exports are converted to sRGB.
-  - Link-preview images are JPEG or PNG (the gate rejects WebP).
-  - The tooling is chosen after inspecting what the repository and machine already have, for example local HTML and CSS rendered by headless Chrome, or SVG.
-  - `make check` passes.
-- **Status:** not applicable (2026-12-04)
-- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
-- **References:** `tests/check_site.py` line 281.
-
-#### 5. Capture current app screenshots
-- **Order and why now:** after item 3, which supplies the checklist.
-- **Desired outcome:** authentic screenshots of the current app for every state the checklist names, with no fabricated UI.
-- **Dependencies:** item 3's checklist. Other inputs are tracked outside this file.
-- **Acceptance criteria:** every checklist entry is captured in each language and theme it names.
-- **Status:** not applicable (2026-12-04)
-- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
-- **References:** item 3.
-
-#### 6. Generate and integrate the final assets
-- **Order and why now:** after items 4 and 5.
-- **Desired outcome:** the approved images are live on the site, with matching captions, alt text and metadata.
-- **Dependencies:** item 3 (approved), item 4 and item 5.
-- **Acceptance criteria:**
-  - The outputs are optimised within the gate's budgets: at most 250 KB per landing image, 1000 KB of light-theme payload per landing page, and 40 KB for icons shown at 64 px or less.
-  - Captions, alt text and metadata are updated in EN and HE, and the manifest and docs are updated.
-  - Semantic tests cover dimensions, route metadata, asset references and outdated content, without pixel-perfect assertions.
-  - `make check` passes.
-- **Status:** not applicable (2026-12-04)
-- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
-- **References:** `tests/check_site.py` lines 50–54; the screenshot captions in `en/index.html` and `he/index.html`.
-
-#### 7. Verify, review and deploy
-- **Order and why now:** after item 6.
-- **Desired outcome:** the new assets are reviewed, approved and live.
-- **Dependencies:** item 6, and approval of the outputs.
-- **Acceptance criteria:**
-  - `make check-static`, `make check` and `git diff --check` pass.
-  - A visual inspection at desktop and narrow mobile widths, in EN and HE, in light and dark.
-  - The outputs are approved before the manual push.
-  - After the push, the live site, the `/place/` metadata and the rendered link previews are verified, allowing for WhatsApp, Facebook and LinkedIn caches, and the results are recorded.
-- **Status:** not applicable (2026-12-04)
-- **Notes:** item 12 replaces items 2 to 7, because the Zolo 2.0 screenshots and graphics already exist, made outside this repository.
-- **References:** `README.md` ("Before deploying").
-
 ### Milestone cleanup
 The cleanup at the end of the conversion milestone, part by part, after item 14.
 
-1. **Retrospective.** Status: not started (2026-12-04)
-2. **Runtime and roadmap.** Status: not started (2026-12-04)
-3. **Data folder.** Status: not started (2026-12-04)
-4. **Planning notes outside the repo.** Status: not started (2026-12-04)
-5. **Review notes outside the repo.** Status: not started (2026-12-04)
-6. **Auto-memory.** Status: not started (2026-12-04)
-7. **Cross-project.** Status: not started (2026-12-04)
-8. **Fresh start.** Status: not started (2026-12-04)
-
-- **Notes:** what each part covers:
-  - Part 1: what the milestone did against its aim, what cost the most, and the open issues carried forward.
-  - Part 2: a consolidation of the handoff unless one has just run, closed material archived, and this roadmap set out in the standard layout.
-  - Part 3: an inventory, then any archive moves; live data and the backups the project relies on stay.
-  - Part 4: a new summary of everything still in force, then the superseded notes archived.
-  - Part 5: a new summary, then the older notes archived.
-  - Part 6: notes that are stale or now covered by a rule removed, on the owner's approval.
-  - Part 7: lessons put to the owner, ended work sessions cleaned up, and superseded records archived.
-  - Part 8: planning and review restart from the new summaries.
+1. **Retrospective.** Status: done (2026-12-22)
+2. **Inventory and fixes.** Status: in progress (2026-12-22)
+3. **Planning notes outside the repo.** Status: not started (2026-12-22)
+4. **Review notes outside the repo.** Status: not started (2026-12-22)
+5. **Apply the approved moves and fixes.** Status: not started (2026-12-22)
+6. **Auto-memory.** Status: not applicable (2026-12-22)
+7. **Cross-project lessons and records.** Status: not started (2026-12-22)
+8. **Fresh start.** Status: not started (2026-12-22)
 
 ### Tasks
 
 #### 8. Circular manual carousel navigation
-- **Order and why now:** after item 12 and the milestone cleanup, and only if approved.
+- **Order and why now:** after item 12 and the milestone cleanup: the owner chose it on 2026-12-22. A plan comes first, and it is built only if the owner approves that plan.
 - **Desired outcome:** on manual navigation, the screenshot carousel wraps from last to first and from first to last.
-- **Dependencies:** a decision to do it.
+- **Dependencies:** the owner's approval of its plan.
 - **Acceptance criteria:**
   - The current carousel is inspected first: a CSS scroll-snap scroller on narrow screens (`assets/common/site.css`).
   - No autoplay.
   - Swipe, keyboard, focus and reduced-motion behaviour stay correct.
   - `make check` passes.
-- **Status:** awaiting owner decision (2026-12-04)
-- **Notes:** not approved.
+- **Status:** not started (2026-12-22)
+- **Notes:** the owner chose "Plan it, then ask" on 2026-12-22: after the milestone cleanup, the carousel is inspected and the owner gets a short plan. No build is approved.
 - **References:** `assets/common/site.css` (the carousel rules).
 
 #### 9. iOS links, once an iOS app exists
@@ -267,8 +258,8 @@ The cleanup at the end of the conversion milestone, part by part, after item 14.
 
 ## About this roadmap
 
-- **Order:** the roadmap lists the work in the order it ran and will run, so `### Tasks`, the items that belong to no milestone phase, appears twice. The group before the milestone cleanup holds the items done or to be done before it, in that order, then the items that no longer apply; the group after it holds the items that wait for the cleanup, in the order they will be done.
-- **Items:** each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status, notes and references. An item that takes more than one round ends with a numbered list of its parts, each with its own status; the milestone cleanup is such a list, with notes on what each part covers.
-- **Status:** one word and its date, for each item and each part: not started, in progress, paused (started, but not under way now), blocked, awaiting verification, awaiting owner decision, done or not applicable. The date is the day the status was set; for done, the day the work was finished. The details are in the item's notes. At most one item is in progress at a time, and in it at most one part.
+- **Order:** the roadmap lists the work in the order it ran and will run, so `### Tasks`, the items that belong to no milestone phase, appears twice. The group before the milestone cleanup holds the items done or to be done before it, in that order, with the dropped items where they were closed; the group after it holds the items that wait for the cleanup, in the order they will be done.
+- **Items:** each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status, notes and references. An item that takes more than one round ends with a numbered list of its parts, each with its own status; the milestone cleanup is such a list.
+- **Status:** one word and its date, for each item and each part: not started, in progress, paused (started, but not under way now), blocked, awaiting verification, awaiting owner decision, done, dropped (planned work given up; its notes say why) or not applicable (a step that never applied). The date is the day the status was set; for done, the day the work was finished. The details are in the item's notes. At most one item is in progress at a time, and in it at most one part.
 - **Hold:** a planned stop is written only in the line under the title.
 - **IDs:** an item keeps its number when its place changes, because other records cite it, and a new item takes the next free number. Older records also cite items 1 to 8 by their earlier labels, P0 to P7.
