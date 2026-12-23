@@ -106,7 +106,7 @@
     params.set('utm_content', 'bio');
   }
 
-  location.replace(target + '?' + params.toString());
+  location.replace(target + '?' + params.toString() + (location.hash || ''));
 })();
 </script>
 

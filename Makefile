@@ -4,7 +4,7 @@
 check:            ## static + real-browser checks (the pre-deploy gate)
 	python3 tests/check_site.py
 
-check-static:     ## static checks only (no browser needed)
+check-static:     ## the gate without its browser checks (no browser needed)
 	python3 tests/check_site.py --static
 
 PORT ?= 8000

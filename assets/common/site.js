@@ -4,7 +4,7 @@
 
   var root = document.documentElement;
   // Read at use time: the share page (/place/) switches language in place and fires "zolo:langchange".
-  function isHebrew() { return (root.getAttribute("lang") || "").toLowerCase().indexOf("he") === 0; }
+  function isHebrew(el) { return ((el || root).getAttribute("lang") || "").toLowerCase().indexOf("he") === 0; }
 
   /* ---------- Language toggle ---------- */
   (function () {
@@ -151,10 +151,12 @@
         var a = ev.currentTarget;
         var href = a.getAttribute("href") || "";
         if (typeof window.gtag !== "function") return;
+        // The 404 page holds both languages, so a button there reports the language of its block. The blocks
+        // that /place/ shows or hides by language (data-l10n) report the page's.
         window.gtag("event", "install_click", {
           store: store(href),
           placement: a.getAttribute("data-cta") || "unknown",
-          language: isHebrew() ? "he" : "en",
+          language: isHebrew(a.closest("[lang]:not([data-l10n])")) ? "he" : "en",
           link_url: href,
           transport_type: "beacon"
         });

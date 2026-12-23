@@ -2,7 +2,7 @@
 """Zolo website quality gate.
 
     python3 tests/check_site.py            # static checks + real-browser checks
-    python3 tests/check_site.py --static   # static checks only (no Chrome needed)
+    python3 tests/check_site.py --static   # everything but the browser checks (no Chrome needed)
     python3 tests/check_site.py -v         # list every check that passed too
 
 The checks run on a temporary build of the published files (site-files.txt, tests/build_site.py).
@@ -254,7 +254,7 @@ def check_page_metadata(r, page, doc):
         r.check(canonical == SITE + SHARE_PATH and doc.meta(property="og:url") == SITE + SHARE_PATH,
                 "%s: canonical and og:url are %s%s (got %s)" % (p, SITE, SHARE_PATH, canonical))
         r.check(not doc.find("link", rel="alternate"), "%s: no hreflang alternates on the language-neutral share page" % p)
-    if page["indexable"]:
+    if page["indexable"] or page.get("redirect"):
         r.check(canonical == canonical_expected, "%s: canonical is %s (got %s)" % (p, canonical_expected, canonical))
         r.check(doc.meta(property="og:url") == canonical_expected, "%s: og:url matches canonical" % p)
     title = doc.first("title")
@@ -414,7 +414,7 @@ def check_ctas(r, page, doc):
     if page.get("landing"):
         r.check({"hero", "bottom"} <= placements, "%s: install CTAs at hero and bottom (got %s)" % (p, sorted(placements)))
     elif page.get("not_found"):
-        r.check(placements == {"404"}, "%s: install CTA on 404 page" % p)
+        r.check(placements == {"404"} and len(ctas) == 2, "%s: one install CTA per language on the 404 page (got %d)" % (p, len(ctas)))
     elif page.get("share"):
         r.check(placements == {"share"} and len(ctas) == 2, "%s: one Google Play CTA per language (got %s)" % (p, sorted(placements)))
     else:
@@ -727,7 +727,7 @@ PAGE_INFO_JS = r"""(() => {
 })()"""
 
 OVERFLOW_JS = r"""(() => {
-  const width = window.innerWidth;
+  const width = document.documentElement.clientWidth;   // not innerWidth: on an emulated phone it can grow with the content
   const scrollers = new Set();
   const all = Array.from(document.body.querySelectorAll("*"));
   for (const el of all) if (/(auto|scroll)/.test(getComputedStyle(el).overflowX)) scrollers.add(el);
@@ -1221,10 +1221,10 @@ OPENED_WITH = "?fbclid=AbC&utm_source=check&gclid=G1&utm_campaign=A%2BB&mc_cid=x
 ENDS_WITH = "?utm_source=check&utm_campaign=A%2BB#top"
 LANGUAGE_REDIRECTS = {"/": "/en/", "/privacy/": "/en/privacy/", "/terms/": "/en/terms/", "/delete/": "/en/delete/",
                       "/accessibility/": "/en/accessibility/"}
-SOCIAL_REDIRECTS = {   # path and query only: the social redirects lose the fragment, an open issue (docs/ROADMAP.md)
-    "/ig/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=bio",
-    "/fb/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=page",
-    "/tt/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=bio",
+SOCIAL_REDIRECTS = {
+    "/ig/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=bio#top",
+    "/fb/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=page#top",
+    "/tt/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=bio#top",
 }
 QUERY_CASES = [
     # (what, the address opened, the address at the end)
@@ -1299,7 +1299,6 @@ def query_checks(r, browser, origin):
             href, requested, thrown = visit(p + OPENED_WITH, leaves=p)
             if p in SOCIAL_REDIRECTS:
                 want = origin + SOCIAL_REDIRECTS[p]
-                opened, href, requested = opened.split("#")[0], href.split("#")[0], [u.split("#")[0] for u in requested]
             else:
                 want = origin + LANGUAGE_REDIRECTS[p] + ENDS_WITH
             # The landing page cleans its own address, so only the request shows what the redirect passed on.
@@ -1566,14 +1565,16 @@ def browser_checks(r):
                 clicks = browser.evaluate(CLICK_JS)
                 click_problems = runtime_problems(browser.drain(), origin)
                 r.check(not click_problems, "%s: CTA clicks raise no errors %s" % (p, click_problems))
-                for c in clicks["clicks"]:
+                # Written out by hand: the 404 page's second button stands in its Hebrew block.
+                button_langs = ["en", "he"] if page.get("not_found") else [page["lang"]] * len(clicks["clicks"])
+                for c, button_lang in zip(clicks["clicks"], button_langs):
                     payload = c["payload"] or []
                     params = payload[2] if len(payload) > 2 else {}
                     r.check(c["fired"] == 1, "%s: CTA %s click emits exactly one event (got %d)" % (p, c["placement"], c["fired"]))
                     r.check(payload[:2] == ["event", "install_click"], "%s: CTA %s event is install_click" % (p, c["placement"]))
                     href = next((x["href"] for x in info["ctas"] if x["placement"] == c["placement"]), "")
                     store = next((k for k, host in STORE_HOSTS.items() if host in href), "other")
-                    r.check(params.get("store") == store and params.get("placement") == c["placement"] and params.get("language") == page["lang"],
+                    r.check(params.get("store") == store and params.get("placement") == c["placement"] and params.get("language") == button_lang,
                             "%s: CTA %s payload store/placement/language (%s)" % (p, c["placement"], params))
                     r.check(params.get("transport_type") == "beacon", "%s: CTA %s event uses beacon transport (survives navigation)" % (p, c["placement"]))
                 r.check(clicks["noGtag"] == {"fired": 0}, "%s: CTA click without gtag stays silent" % p)

@@ -110,7 +110,7 @@ Every page under `/en/` has a counterpart at the same path under `/he/`, and the
 | `/fb/` | `facebook` | `social` | `launch` | `page` |
 | `/tt/` | `tiktok` | `social` | `launch` | `bio` |
 
-- **With JavaScript:** the route keeps the site's own query parameters ("Pages and languages"), adds each default they lack, and replaces itself with `/en/` or `/he/` and that query, re-encoded by the browser's `URLSearchParams`. It drops the fragment (the part of the URL after `#`), which the language redirects keep ("Known limits").
+- **With JavaScript:** the route keeps the site's own query parameters ("Pages and languages"), adds each default they lack, and replaces itself with `/en/` or `/he/`, that query, re-encoded by the browser's `URLSearchParams`, and the fragment (the part of the URL after `#`).
 - **Without JavaScript:** the route refreshes to `/en/` with the four defaults, and the incoming parameters are lost ("Known limits"). Its links to both languages carry the defaults.
 
 **Decided** (2026-12-17 and 2026-12-22, the owner; it replaces a decision of 2026-09-15 and 2026-10-19): the site keeps only its own query parameters, the tracking routes add their defaults to them, and that logic stays on `zolo-deals.com`. Reason: a clean address, and attribution without account-side logic. Not keeping every incoming parameter, as before: `fbclid` and the like stayed in the visible address. Not removing them after the Google tag has loaded: Analytics can count the change as a second page view.
@@ -180,7 +180,7 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 - `og:locale` `en_US` or `he_IL`, `twitter:card` `summary_large_image`, and the full Open Graph set;
 - its own language's link-preview card as the preview image: `assets/en/zolo_link_preview_v1_en.jpg` or `assets/he/zolo_link_preview_v1_he.jpg`.
 
-**Helper pages.** The language redirects, the social redirects, `/place/` and the 404 page are `noindex,follow`. The redirects carry a full Open Graph set with the English link-preview card, except `/`, whose set has the Hebrew landing page's title and description and the Hebrew card. Their canonical links differ: `/`, `/privacy/`, `/terms/`, `/ig/`, `/fb/` and `/tt/` name themselves, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` ("Known limits").
+**Helper pages.** The language redirects, the social redirects, `/place/` and the 404 page are `noindex,follow`. The redirects carry a full Open Graph set with the English link-preview card, except `/`, whose set has the Hebrew landing page's title and description and the Hebrew card. Each redirect names itself: its canonical link and its `og:url` are its own URL.
 
 **Preview images** are 1200×630, JPEG or PNG. The two link-preview cards, the two feature graphics, the two Zolo 2.0 banners, `assets/common/icon_zolo.png` (the logo in the structured data) and `/favicon.ico` keep their paths: social and search caches hold their absolute URLs, so a changed preview image gets a new file name. The feature graphics are no longer preview images, and no page names them.
 
@@ -198,6 +198,9 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 **Decided** (2026-12-05, the owner; the record is kept outside this repo): the structured data names the Zolo 2.0 banners under new file names, and the old feature graphics stay published at their paths. Reason: search caches keep an image under its URL.
 - Not a 2.0 banner under an old file name: caches would keep showing the old one.
 
+**Decided** (2026-12-23, the owner; the record is kept outside this repo): every redirect names itself as its canonical link. Reason: the redirects behave alike.
+- Not the English page, which `/accessibility/` and `/delete/` named: the other redirects name themselves.
+
 ## Images and performance
 
 - **Formats:** the landing pages' screenshots, mockups and logo are WebP, with no fallback. Light and dark variants are `<picture>` pairs, so a browser downloads one of them, and a script sets the hero's background image for the current theme.
@@ -206,7 +209,7 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 - **Loading:** each landing page loads its hero mockup eagerly, with high priority, and its screenshots lazily.
 - **Budgets** (`tests/check_site.py`, lines 50–54): at most 250 KB for each image a landing page references, 1000 KB of light-theme images for each landing page, and 40 KB for an image shown at 64 px or less on any page.
 - **Hygiene:** an unreferenced raster image over 300 KB under `assets/` fails the gate, and no `.psd` file may sit under `assets/`.
-- **The screenshot carousel:** on screens narrower than 720 px, a landing page's screenshots form a horizontal swipe carousel that snaps to one screenshot per view (`assets/common/site.css`). Nothing scrolls it automatically. When the visitor asks for reduced motion, it doesn't snap. Changes to it are open work (`docs/ROADMAP.md`, item 8). From 1000 px wide, the five screenshots stand in one row; between 720 and 999 px they wrap into rows.
+- **The screenshot carousel:** on screens narrower than 720 px, a landing page's screenshots form a horizontal swipe carousel that snaps to one screenshot per view (`assets/common/site.css`). Nothing scrolls it automatically, and it stops at the first and the last screenshot. When the visitor asks for reduced motion, it doesn't snap. From 1000 px wide, the five screenshots stand in one row; between 720 and 999 px they wrap into rows.
 
 **Decided** (2026-09-15; the record is kept outside this repo): WebP page images, with `<picture>` for light and dark. Reason: browser support is near-universal, and only one variant downloads.
 
@@ -216,6 +219,10 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 - Not content fingerprints: a version set by hand changes only when the picture does, so the trade-off below stands.
 
 **Decided** (2026-12-16, the owner; the record is kept outside this repo): the screenshot row shows the Google Play listing's five screenshots, each in a light and a dark variant, in frames of the images' own 9:16 shape, and each screenshot's alt text gives its headline, then the screen's description.
+
+**Decided** (2026-12-22, the owner; the record is kept outside this repo): the screenshot carousel stops at its ends and doesn't go round. Reason: the first screenshot is at most four swipes from the last, so the gain is small.
+- Not previous and next buttons that go round: they push the install button under the carousel down by 54 px at 390 px wide, and a swipe would still stop at the ends.
+- Not an endless swipe: in headless Chrome, fast swipes ran into its end until it came to rest, and its behavior on a real phone is unknown.
 
 **Accepted trade-offs** (decided 2026-09-15; the record is kept outside this repo):
 - A theme forced opposite to the operating system's downloads both hero variants, about 60 KB more: a static host can't avoid it.
@@ -230,7 +237,7 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 **Analytics.** The Google tag (Google Analytics) loads on the two landing pages, `/place/` and the 404 page, and on no other page. A click on an install button sends one `install_click` event with four fields:
 - `store`: `google_play` for a Google Play link (`app_store` or `other` otherwise);
 - `placement`: the button's placement, above;
-- `language`: `he` or `en`, from the page's `lang` attribute;
+- `language`: `he` or `en`: on the 404 page, the language of the block the button stands in; on every other page, the page's `lang` attribute, which on `/place/` is the language shown;
 - `link_url`: the button's link.
 
 The event uses beacon transport, so it survives the navigation, and the link opens as usual. Without the Google tag, a click sends nothing.
@@ -264,7 +271,7 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 - each page loads with no uncaught exception, console error or failed request; a missing image counts, though the 404 page's body loads;
 - no horizontal overflow at 320, 390, 768 and 1280 px on the landing pages, the 404 page and `/place/`, and at 320 and 1280 px on the legal pages;
 - the redirects land on a localized page;
-- the site's own query parameters ("Pages and languages"): the address that every page and redirect ends at; the address that each redirect and the language toggle requests; odd and malformed names and values; no reload, one history call before the Google tag starts, and none when there is nothing to remove; and the unchanged address without JavaScript. The fragment that the social redirects drop is left out ("Known limits");
+- the site's own query parameters ("Pages and languages"): the address that every page and redirect ends at; the address that each redirect and the language toggle requests; odd and malformed names and values; no reload, one history call before the Google tag starts, and none when there is nothing to remove; and the unchanged address without JavaScript;
 - the install buttons' `install_click` events, the theme cycle, the language toggle, the Tab order and focus outlines, and the landing pages and `/place/` without JavaScript;
 - `/place/` with 32 valid, malformed and hostile links, each with the address it ends at, on Android, iPhone and desktop browsers and in both languages; and a reload of two links that only a foreign parameter breaks;
 - the branded 404 page at any depth.
@@ -286,9 +293,6 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 
 - **Query parameters without JavaScript,** or when `query.js` fails to load: the address keeps every parameter it arrived with, because only a script can change a static page's address ("Pages and languages").
 - **The social redirects without JavaScript** drop the visitor's incoming parameters: their fallback is a `<meta http-equiv="refresh">` with a fixed target, which can't carry the incoming query ("Redirects and tracking routes").
-- **The social redirects with JavaScript** drop the fragment, which the language redirects keep: an open issue (`docs/ROADMAP.md`, "Unscheduled open issues").
-- **The language redirects' canonical links** differ between pages ("Metadata and search"): an open issue (`docs/ROADMAP.md`, "Unscheduled open issues").
-- **The 404 page's Hebrew install button** sends `language` `en`, the page's own language ("Theme, install buttons and analytics"): an open issue (`docs/ROADMAP.md`, "Unscheduled open issues").
 - **The theme button without JavaScript** is visible and does nothing on the landing, legal and 404 pages ("Theme, install buttons and analytics").
 - **The cache header** that the Actions deployment sends is unchecked ("Images and performance").
 - **App Links on a device:** nothing in this repository checks them. The gate checks the file, and the post-deploy checks in `README.md` ("Share links") check how production serves it and that Google's statement API reads it.

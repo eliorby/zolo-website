@@ -2,7 +2,8 @@
 <!-- Share-link fallback: https://zolo-deals.com/place/?id=<placeId>[&deal=<dealKey>]
      Contract owned by the app (docs/share-link-contract.md in the zolo-flutter repo). The page is language-neutral:
      assets/common/place.js validates the query and picks the language before first paint; all copy
-     below is static and nothing from the URL is written into the page. -->
+     below is static. From the URL, only the validated id and deal reach the page, in the link of the
+     Android "Open in Zolo" button. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -33,7 +34,7 @@
   <title>Shared with you on Zolo</title>
   <meta property="og:title" content="שיתפו אתכם בזולו">
 
-  <!-- Link-preview scrapers do not run JavaScript, so the preview text is bilingual -->
+  <!-- Link-preview scrapers do not run JavaScript: they get the Hebrew title above and this bilingual description -->
   <meta name="description" content="Open the shared place or deal in the Zolo app: real-time happy hour deals in Tel Aviv. · דילים של האפי האוור בזמן אמת בתל אביב.">
   <meta property="og:description" content="Open the shared place or deal in the Zolo app: real-time happy hour deals in Tel Aviv. · דילים של האפי האוור בזמן אמת בתל אביב.">
 

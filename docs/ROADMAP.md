@@ -217,8 +217,8 @@ The cleanup at the end of the conversion milestone, part by part, after item 14.
 4. **Review notes outside the repo.** Status: done (2026-12-22)
 5. **Apply the approved moves and fixes.** Status: done (2026-12-22)
 6. **Auto-memory.** Status: not applicable (2026-12-22)
-7. **Cross-project lessons and records.** Status: not started (2026-12-22)
-8. **Fresh start.** Status: not started (2026-12-22)
+7. **Cross-project lessons and records.** Status: done (2026-12-22)
+8. **Fresh start.** Status: done (2026-12-22)
 
 ### Tasks
 
@@ -231,9 +231,24 @@ The cleanup at the end of the conversion milestone, part by part, after item 14.
   - No autoplay.
   - Swipe, keyboard, focus and reduced-motion behaviour stay correct.
   - `make check` passes.
-- **Status:** not started (2026-12-22)
-- **Notes:** the owner chose "Plan it, then ask" on 2026-12-22: after the milestone cleanup, the carousel is inspected and the owner gets a short plan. No build is approved.
+- **Status:** dropped (2026-12-22)
+- **Notes:** the owner chose "Plan it, then ask" on 2026-12-22. The carousel was inspected, and the owner chose the same day to leave it as it is. The reason and the ruled-out options: `docs/SPEC.md`, "Images and performance".
 - **References:** `assets/common/site.css` (the carousel rules).
+
+#### 15. Fix four small open issues
+- **Order and why now:** after item 8: the owner chose it on 2026-12-23, and it waits for nothing.
+- **Desired outcome:** four small flaws are gone: the social redirects lost the fragment, two redirects named another page as canonical, the 404 page's Hebrew install button was counted as English, and the gate's overflow check could fail without naming the element.
+- **Dependencies:** none.
+- **Acceptance criteria:**
+  - With JavaScript, `/ig/`, `/fb/` and `/tt/` pass on the part of the link after `#`, as the language redirects do.
+  - `/accessibility/` and `/delete/` name themselves in their canonical link and `og:url`, as the other redirects do.
+  - The 404 page's Hebrew install button sends `language` `he`, and every other install button sends what it sent before.
+  - The overflow check names an element that is too wide on an emulated phone.
+  - Four inexact code comments, in `place/index.html` (two), `Makefile` and `tests/check_site.py`, say what the code does.
+  - `docs/SPEC.md` describes the new behavior in the same commit, each changed check is shown to fail on a planted regression, and `make check` passes.
+- **Status:** done (2026-12-23)
+- **Notes:** the changed pages and script go live with the push that carries this commit. Install clicks recorded before it keep the language they were sent with.
+- **References:** `docs/SPEC.md` ("Redirects and tracking routes", "Metadata and search", "Theme, install buttons and analytics", "The quality gate").
 
 #### 9. iOS links, once an iOS app exists
 - **Order and why now:** last, because it waits for an iOS app.
@@ -251,11 +266,7 @@ The cleanup at the end of the conversion milestone, part by part, after item 14.
 
 ## Unscheduled open issues
 
-- **The social redirects drop the fragment.** With JavaScript, `/ig/`, `/fb/` and `/tt/` pass on the site's own query parameters but drop the part of the link after `#` (`ig/index.html:109`, and the same line in `fb/index.html` and `tt/index.html`), while the language redirects keep it (`index.html:99`, and `privacy/index.html:93` and the same line in `terms/`, `delete/` and `accessibility/index.html`). The gate checks that the language redirects keep it (`tests/check_site.py:1304`), and compares only the path and the query for the social redirects (`tests/check_site.py:1301-1302`), so it checks nothing about their lost fragment. A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Redirects and tracking routes".
-- **The language redirects' canonical links differ.** `/`, `/privacy/` and `/terms/` name themselves as canonical, while `/accessibility/` and `/delete/` name the English page, `/en/accessibility/` and `/en/delete/` (`index.html:10`; `privacy/index.html:9`, `terms/index.html:9`, `accessibility/index.html:9` and `delete/index.html:9`). All five pages are `noindex`. The gate checks only that each has exactly one canonical (`tests/check_site.py:250`). Which form is right needs the owner's decision. Behavior: `docs/SPEC.md`, "Metadata and search".
-- **The 404 page's Hebrew install button reports English.** The `install_click` event takes its `language` from the page's `lang` attribute (`assets/common/site.js:7` and `:157`), and `404.html` is `lang="en"` (`404.html:2`), so the Google Play button in its Hebrew block (`404.html:111`) sends `language` `en`. The gate expects `en` for both of the page's buttons: it checks each button's `language` against the page's (`tests/check_site.py:1576`). A fix needs the owner's decision. Behavior: `docs/SPEC.md`, "Theme, install buttons and analytics".
-- **Four code comments are inexact.** `place/index.html:5` says nothing from the URL is written into the page, without the one exception that `assets/common/place.js:12-13` names: the validated `id` and `deal` reach the `href` of the Android "Open in Zolo" button. `Makefile:7` and `tests/check_site.py:5` call `--static` "static checks only", though it also runs the list, build and local-server checks. `place/index.html:36` calls the link-preview text bilingual, though only the description is (`place/index.html:37-38`): the preview title, `og:title`, is Hebrew only (`:34`), and the page's `<title>` is English (`:33`). The behavior is described in `docs/SPEC.md`, "Share links and `/place/`" and "The quality gate".
-- **The gate's overflow check can fail without naming the element.** The check rightly fails when a page is wider than its screen (`tests/check_site.py:1150` and `:1558`, `scrollWidth` over `clientWidth`). But it names only the elements that stick out of `window.innerWidth` (`tests/check_site.py:730` and `:740`). Below 700 px the gate emulates a phone (`tests/check_site.py:894`), where `window.innerWidth` can grow with the content that is too wide, so the list of elements can be empty. Comparing with `document.documentElement.clientWidth` would name them. The gap costs search time, not safety. A fix needs the owner's decision. What the check covers: `docs/SPEC.md`, "The quality gate".
+None.
 
 ## About this roadmap
 
