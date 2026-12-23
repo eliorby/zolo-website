@@ -65,6 +65,9 @@ APP_PACKAGE = "com.zolo.deals"
 # Google Play App Signing certificate of the Play-installed production app (contract section 6). Not the
 # upload key (48:99:DD:E0:...:01:F8) and not a debug key. Changing it must be a deliberate, two-place edit.
 PLAY_SIGNING_SHA256 = "A8:ED:91:81:D9:70:C6:E2:A9:52:99:83:F9:C5:AD:C9:61:A3:15:7C:71:FF:0F:E1:A8:B1:A5:7F:BF:8C:CC:EE"
+# Apple Team ID: with APP_PACKAGE it names the iOS app in the association file (contract section 7).
+# Changing it must be a deliberate, two-place edit.
+APPLE_TEAM_ID = "6H7GYH658Z"
 KNOWN_BAD_FINGERPRINTS = {
     # Android documentation / codelab examples
     "14:6D:E9:83:C5:73:06:50:D8:EE:B9:95:2F:34:FC:64:16:A0:83:42:E6:1D:BE:A8:8A:04:96:B2:3F:CF:44:E5",
@@ -642,13 +645,11 @@ def check_association_files(r):
         r.check(not (fp.startswith(UPLOAD_KEY_PREFIX) and fp.endswith(UPLOAD_KEY_SUFFIX)), "fingerprint %s is not the upload key" % fp)
     r.check(fps == [PLAY_SIGNING_SHA256], "assetlinks lists exactly the Play App Signing certificate from the contract")
 
-    # ---- Apple Universal Links: deploy only with real values; until then a template outside .well-known ----
+    # ---- Apple Universal Links: the live file, and the template it is made from, outside .well-known ----
     tpl = ROOT / "association" / "apple-app-site-association.template.json"
     aasa = wk / "apple-app-site-association"
     for label, file, live in (("template", tpl, False), ("live AASA", aasa, True)):
-        if not file.is_file():
-            # the live file stays absent until the real Team ID exists (contract section 7); the template must exist
-            r.check(live, "live AASA absent (no Team ID yet)" if live else "Apple template exists")
+        if not r.check(file.is_file(), "Apple %s exists" % label):
             continue
         try:
             doc = json.loads(file.read_text(encoding="utf-8"))
@@ -672,6 +673,9 @@ def check_association_files(r):
                     "Apple %s claims only /place and /place/ (got %s)" % (label, paths))
             r.check(all((c.get("?") or {}).get("id") == "?*" for c in comps), "Apple %s requires ?id= on every component" % label)
             r.check("paths" not in d, "Apple %s uses components, not legacy wildcard paths" % label)
+        if live:
+            named = [d.get("appIDs") for d in details]
+            r.check(named == [["%s.%s" % (APPLE_TEAM_ID, APP_PACKAGE)]], "live AASA names exactly one app, with APPLE_TEAM_ID (got %s)" % named)
 
 
 def run_nu_validator(r):
@@ -1455,6 +1459,11 @@ def server_checks(r):
             want = types.get(Path(rel).suffix, "text/html")
             r.check(status == 200 and body == (ROOT / rel).read_bytes() and headers.get_content_type() == want,
                     "%s: 200 %s with %s (got %s %s)" % (target, want, rel, status, headers.get_content_type()))
+        # Apple's file has no extension, so this server's content type says nothing about GitHub Pages': not checked
+        target = "/.well-known/apple-app-site-association"
+        status, _, body = http_get(origin, target)
+        r.check(status == 200 and body == (ROOT / target[1:]).read_bytes(),
+                "%s: 200, no redirect, the file's own bytes (got %s, %d bytes)" % (target, status, len(body)))
 
         for target, location in (("/place?id=%s&deal=%s" % (SHARE_ID, SHARE_DEAL), "/place/?id=%s&deal=%s" % (SHARE_ID, SHARE_DEAL)),
                                  ("/place", "/place/"), ("/en", "/en/"), ("/he/terms?x=1", "/he/terms/?x=1")):
@@ -1666,7 +1675,8 @@ def browser_checks(r):
 INTERNAL_DIRS = ("association", "docs", "tests")
 INTERNAL_FILES = ("CLAUDE.md", "CNAME", "Makefile", "README.md", LIST_NAME)
 # Files the checks read, or that crawlers and the app fetch though no page links to them.
-REQUIRED_FILES = (".well-known/assetlinks.json", "assets/common/place.js", "assets/common/query.js", "robots.txt", "sitemap.xml")
+REQUIRED_FILES = (".well-known/apple-app-site-association", ".well-known/assetlinks.json", "assets/common/place.js",
+                  "assets/common/query.js", "robots.txt", "sitemap.xml")
 
 
 def is_internal(rel):

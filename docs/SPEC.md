@@ -21,7 +21,7 @@ The public website of the Zolo app. It serves:
 - the social redirects `/ig/`, `/fb/` and `/tt/`;
 - the share-link fallback `/place/`;
 - the 404 page;
-- the files for crawlers and the app: `robots.txt`, `sitemap.xml` and `/.well-known/assetlinks.json`.
+- the files for crawlers and the apps: `robots.txt`, `sitemap.xml`, `/.well-known/assetlinks.json` and `/.well-known/apple-app-site-association`.
 
 Its readers are people deciding whether to install the app, people who open a shared link without the app, and search and social crawlers. The site links to one app store, Google Play.
 
@@ -53,7 +53,7 @@ The Pages source is "GitHub Actions": the site is the build that the `deploy-pag
 `site-files.txt` lists every file the site serves, one path per line, relative to the repository root. A file it doesn't list is not served. The list never names a file internal to the repository: `CLAUDE.md`, `README.md`, `Makefile`, `CNAME`, the list itself, anything in `docs/`, `tests/` or `association/`, and any path in which a name starts with a dot, except the top-level folder `.well-known/` (`is_internal` in `tests/check_site.py`).
 
 - **Format:** lines that start with `#` and blank lines are skipped. Every other line is a plain relative path: not absolute, with no `..`, no backslash and no leading or trailing space. The list is sorted and names no file twice. Each listed path is a regular file of the repository, reached through no symbolic link.
-- **Required entries:** every page, and five files that the checks read or that crawlers and the app fetch: `.well-known/assetlinks.json`, `assets/common/place.js`, `assets/common/query.js`, `robots.txt` and `sitemap.xml`.
+- **Required entries:** every page, and six files that the checks read or that crawlers and the apps fetch: `.well-known/apple-app-site-association`, `.well-known/assetlinks.json`, `assets/common/place.js`, `assets/common/query.js`, `robots.txt` and `sitemap.xml`.
 - **The build:** `tests/build_site.py` copies each listed file, and nothing else, to the same path in a folder that is missing or empty. It sets every folder to mode 755 and every file to mode 644, whatever the umask: Pages rejects an artifact whose files aren't readable.
 - **Files no page uses:** 51 listed files are used by no published page, script or stylesheet: the two App Store badges, four of the six Google Play badge files, the three `assets/common/ic_launcher*.webp` icons, the two feature graphics `assets/en/zolo_feature_graphic_en.jpg` and `assets/he/zolo_feature_graphic_he.jpg`, the 20 landing images that the Zolo 2.0 images replaced (`map_01_*`, `map_02_*` and `place_details_*` under `assets/en/` and `assets/he/`), and the 20 screenshots that the Google Play listing's screenshots replaced in the screenshot row (`<screen>_<lang>_<theme>_v1.webp` for `map_live`, `place`, `filters`, `plan` and `display`, under `assets/en/` and `assets/he/`). They stay published: other sites may link to them directly.
 
@@ -69,7 +69,7 @@ A push to `main` runs the `deploy-pages` workflow (`.github/workflows/deploy-pag
 - **Job `build`:** it checks out the commit, runs the quality gate (`python3 tests/check_site.py`), builds the listed files into `_site` (`python3 tests/build_site.py _site`), uploads `_site` as the Pages artifact, and checks the uploaded archive (`python3 tests/build_site.py --check-archive`).
 - **Job `deploy`:** it starts only when `build` succeeds, and deploys the artifact to GitHub Pages.
 - **A failure deploys nothing:** a failing gate or archive check fails `build`, so `deploy` doesn't start and the site keeps its previous version.
-- **The upload:** its `path` is `_site`, so it uploads the build and nothing else, and it sets `include-hidden-files: true`: without that, the upload action leaves `.well-known/` out, and Android App Links stop verifying.
+- **The upload:** its `path` is `_site`, so it uploads the build and nothing else, and it sets `include-hidden-files: true`: without that, the upload action leaves `.well-known/` out, and Android App Links and iOS Universal Links stop verifying.
 - **The archive check:** it reads the archive that the upload action packed (`$RUNNER_TEMP/artifact.tar`) and fails unless the archive holds every listed file with the repository's bytes, and nothing else but folders. A link or any other kind of member fails it, and so does a missing archive. If a version of the upload action packs its archive elsewhere, the check fails on the missing file, and nothing deploys until someone has read that version's `action.yml`.
 - **Safety settings:** each job has only the permissions it needs, every action is pinned to a fixed commit, the checkout keeps no credentials, and one deployment runs at a time, with a running one never cancelled. The values are in the workflow file.
 
@@ -167,10 +167,14 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 **Decided** (2026-09-26 and 2026-10-19; the records are kept outside this repo): Android App Links for `com.zolo.deals`, with the Play App Signing certificate. Reason: Digital Asset Links can't limit paths, and the app's intent filter limits its App Links to `/place` and `/place/`.
 - Not the upload key's or a debug key's fingerprint: the app installed from Google Play is signed with the App Signing certificate.
 
-**iOS.** There is no live `apple-app-site-association` and no App Store link: neither a real Apple Team ID nor an iOS app exists (`docs/ROADMAP.md`, item 9). The template, `association/apple-app-site-association.template.json`, is not published. Once an iOS app exists, the live file is made from it with the real Team ID and saved as `.well-known/apple-app-site-association`, with no extension. It claims only `/place` and `/place/`, each requiring `?id=`. The gate rejects a placeholder Team ID, any other path, legacy path rules, and an App Store link in any published page.
+**iOS.** `/.well-known/apple-app-site-association` names one app, `6H7GYH658Z.com.zolo.deals`: the Apple Team ID, then the bundle ID. It claims only `/place` and `/place/`, each requiring `?id=`. It is the template, `association/apple-app-site-association.template.json`, with the Team ID filled in; the template is not published. The Team ID's value is in the file and in `APPLE_TEAM_ID` in `tests/check_site.py`; the gate requires the two to match, and rejects a placeholder Team ID, any other app or path, legacy path rules, and an App Store link in any published page.
 
-**Decided** (2026-09-26; the record is kept outside this repo): no Apple association file and no App Store link until a real Team ID and an iOS app exist. Reason: a placeholder association file is invalid.
-- Not a placeholder or unconfirmed association file, and not an App Store URL.
+That the app's ID starts with the Team ID is expected, not confirmed: Apple shows the first part when the app is registered. If it is another value, the file and `APPLE_TEAM_ID` are corrected before an iOS build uses the file.
+
+The file has no extension, and Apple asks for HTTPS and no redirect. The gate checks on its local server that it is served with status 200, no redirect and its own bytes. It checks no content type: Apple's pages, read on 2026-12-23, name none, and the local server's says nothing about GitHub Pages'. The file takes effect only on an iPhone that has the app, and no iOS app is published yet (`docs/ROADMAP.md`, item 9).
+
+**Decided** (2026-09-26, and the owner's decisions of 2026-12-23 and 2026-12-24 to publish the association file before the app; the records are kept outside this repo): the association file is published with the real Team ID, before the app is registered with Apple, and there is no App Store link until the iOS app is published. Reason: the app's Universal Links need the file live before the app is published, and the file does nothing until an app uses it.
+- Not a placeholder association file: it is invalid. Not an App Store URL.
 
 ## Metadata and search
 
@@ -265,7 +269,7 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 
 **The share-link scans** (no competing share scheme, no hard-coded shared-link URL, no App Store link) read the text files of the build: every `.html`, `.js`, `.css`, `.json`, `.xml` and `.txt` file, and for App Store links its `.html` files. A share-scheme string in a file the site doesn't publish doesn't fail them.
 
-**Local-server checks:** on the gate's own server on `127.0.0.1`, serving the build, every missing path gets the branded 404 page with status 404, a folder without its trailing slash gets the 301 with the query intact, and sample published files are served byte for byte with their content types. The checks also start `tests/pages_server.py` as `make serve` does, and check that it prints its URL, serves the branded 404 page and stops cleanly.
+**Local-server checks:** on the gate's own server on `127.0.0.1`, serving the build, every missing path gets the branded 404 page with status 404, a folder without its trailing slash gets the 301 with the query intact, and sample published files are served byte for byte with their content types; for Apple's association file, which has no extension, the content type isn't checked. The checks also start `tests/pages_server.py` as `make serve` does, and check that it prints its URL, serves the branded 404 page and stops cleanly.
 
 **Browser checks**, in headless Chrome against that server:
 - each page loads with no uncaught exception, console error or failed request; a missing image counts, though the 404 page's body loads;
@@ -295,6 +299,6 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 - **The social redirects without JavaScript** drop the visitor's incoming parameters: their fallback is a `<meta http-equiv="refresh">` with a fixed target, which can't carry the incoming query ("Redirects and tracking routes").
 - **The theme button without JavaScript** is visible and does nothing on the landing, legal and 404 pages ("Theme, install buttons and analytics").
 - **The cache header** that the Actions deployment sends is unchecked ("Images and performance").
-- **App Links on a device:** nothing in this repository checks them. The gate checks the file, and the post-deploy checks in `README.md` ("Share links") check how production serves it and that Google's statement API reads it.
+- **App Links and Universal Links on a device:** nothing in this repository checks them. The gate checks both association files, and the post-deploy checks in `README.md` ("Share links") check how production serves `assetlinks.json` and that Google's statement API reads it.
 - **Other hosts' redirect** to `zolo-deals.com` is configured outside this repository and unchecked from it ("Hosting and domain").
 - **The gate is not a visual check** ("The quality gate").

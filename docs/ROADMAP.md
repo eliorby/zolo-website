@@ -234,13 +234,13 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
   - Four inexact code comments, in `place/index.html` (two), `Makefile` and `tests/check_site.py`, say what the code does.
   - `docs/SPEC.md` describes the new behavior in the same commit, each changed check is shown to fail on a planted regression, and `make check` passes.
 - **Status:** done (2026-12-23)
-- **Notes:** the changed pages and script go live with the push that carries this commit. Install clicks recorded before it keep the language they were sent with.
+- **Notes:** the changed pages and script are live since the push of `5e5b743` on 2026-12-24. Install clicks recorded before it keep the language they were sent with.
 - **References:** `docs/SPEC.md` ("Redirects and tracking routes", "Metadata and search", "Theme, install buttons and analytics", "The quality gate").
 
 #### 9. iOS links
 - **Order and why now:** last, because its second part waits for the published iOS app. The first part comes before that: the app's Universal Links need the association file live before the app is published (the owner, 2026-12-23).
 - **Desired outcome:** iPhone users get an App Store link, and `/place/` links open the app through Universal Links.
-- **Dependencies:** for part 1, a change to section 7 of the app project's share-link contract, which needs the owner's approval, and the app's registration with Apple, which confirms the prefix of its App ID. The Apple Team ID is known since 2026-12-23. For part 2, a published iOS app, which doesn't exist yet.
+- **Dependencies:** part 1's push goes out after the app project's change to section 7 of its share-link contract, which the owner approved on 2026-12-24. For part 2, a published iOS app, which doesn't exist yet.
 - **Acceptance criteria:**
   - Part 1, the association file:
     - `.well-known/apple-app-site-association` is made from `association/apple-app-site-association.template.json` with the real Team ID, covering only `/place` and `/place/`.
@@ -250,11 +250,11 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
     - App Store links are added to the landing pages' hero and bottom CTAs.
     - The URL is added to `STORE_URLS` in `tests/check_site.py`, and the JSON-LD `operatingSystem` is updated.
     - `make check` passes.
-- **Status:** blocked (2026-12-04) (on the share-link contract, the app's registration with Apple and the published iOS app)
-- **Notes:** the share-link contract, section 7, says "Not shippable yet". Making the file also changes two texts of `CLAUDE.md`, which the owner approved on 2026-12-23 for the expected prefix, and the iOS lines of `docs/SPEC.md`, which still say that no Team ID exists. Once the file is live, Apple's CDN requests it within 24 hours, so its check comes a day after that push. Apple's pages, read on 2026-12-23, don't name the CDN address above, so it isn't confirmed.
-- **References:** `docs/SPEC.md` ("Android App Links and iOS"); `STORE_URLS` in `tests/check_site.py`.
+- **Status:** blocked (2026-12-04) (on the published iOS app)
+- **Notes:** the association file goes live with the push that carries this commit. It names the app by the Apple Team ID, known since 2026-12-23. That the app's ID starts with it is expected, not confirmed: Apple shows the first part when the app is registered. If it is another value, the file is corrected here and in the contract before an iOS build uses it. Apple's CDN requests a domain's file within 24 hours, so its check comes a day after that push. Apple's pages, read on 2026-12-23, don't name the CDN address above, so it isn't confirmed.
+- **References:** `docs/SPEC.md` ("Android App Links and iOS"); `APPLE_TEAM_ID` and `STORE_URLS` in `tests/check_site.py`.
 
-1. **The association file.** Status: blocked (2026-12-23) (on the share-link contract, section 7, and the app's registration with Apple)
+1. **The association file.** Status: awaiting verification (2026-12-24)
 2. **The App Store links.** Status: blocked (2026-12-04) (on the published iOS app)
 
 ## Unscheduled open issues

@@ -1,6 +1,7 @@
 # The files https://zolo-deals.com publishes: one path per line, relative to the repository root, sorted.
 # The deploy workflow uploads exactly these files (tests/build_site.py), and the quality gate
 # (tests/check_site.py) runs on a build of them. A file that is not listed here is not served.
+.well-known/apple-app-site-association
 .well-known/assetlinks.json
 404.html
 accessibility/index.html
