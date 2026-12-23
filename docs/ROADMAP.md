@@ -7,6 +7,7 @@ Plans and status for the zolo-deals.com website. This file is public: it holds n
 The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and legal pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link fallback `/place/` and the Android App Links file. On every push to `main`, GitHub Actions runs the quality gate, then deploys only the files `site-files.txt` lists (item 10). The landing pages show the Zolo 2.0 app (item 12), with the Google Play listing's screenshots in their screenshot carousel (item 13), and every page's link preview is a 1200×630 card in its page's language, the Hebrew card for `/` and `/place/` (item 11). How the site behaves: `docs/SPEC.md`.
 
 - **Conversion to the standard project layout:** done (2026-12-04): a handoff kept outside the repo, this roadmap, `docs/SPEC.md` and a repo `CLAUDE.md` from the template; its ten steps and their outcomes are in this file as of commit `e10b1aa`.
+- **Milestone cleanup:** done (2026-12-22): its eight parts and their outcomes are in this file as of commit `34d6c40`.
 
 ## Roadmap
 
@@ -197,30 +198,16 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
   - `docs/SPEC.md` and `CLAUDE.md` describe the new behavior in the same commit, `CLAUDE.md` in the exact text the owner approved.
   - The gate checks the new behavior, each new check is shown to fail on a planted regression, and `make check` passes.
   - After the push, the live site behaves this way.
-- **Status:** awaiting verification (2026-12-22)
+- **Status:** done (2026-12-23)
 - **Notes:**
-  - Live since the push of `43602c5` on 2026-12-22: the 21 published files it changed were byte-identical live, and `/en/?utm_source=test&fbclid=AbC` opened with only `utm_source=test` left in its address. One check is open: that Google Analytics shows this visit under the source "test".
+  - Live since the push of `43602c5` on 2026-12-22: the 21 published files it changed were byte-identical live, and `/en/?utm_source=test&fbclid=AbC` opened with only `utm_source=test` left in its address. On 2026-12-23, Google Analytics showed a visit from the source "test".
   - The owner first asked about removing `fbclid` on 2026-11-28.
   - It replaces a decision of 2026-09-15 and 2026-10-19, by which the social redirects kept every incoming parameter (`docs/SPEC.md`, "Redirects and tracking routes"; `CLAUDE.md`, "Invariants", "Tracking routes and query parameters").
 - **References:** `docs/SPEC.md` ("Pages and languages", "Redirects and tracking routes", "Share links and `/place/`", "Theme, install buttons and analytics"); `assets/common/query.js`, `assets/common/site.js` and `assets/common/place.js`; the scripts in the language redirects and in `ig/index.html`, `fb/index.html` and `tt/index.html`; `tests/check_site.py`.
 
 1. **The owner approves the plan and texts.** Status: done (2026-12-22)
 2. **Build, test and describe it.** Status: done (2026-12-22)
-3. **The owner's push, then the live check.** Status: awaiting verification (2026-12-22)
-
-### Milestone cleanup
-The cleanup at the end of the conversion milestone, part by part, after item 14.
-
-1. **Retrospective.** Status: done (2026-12-22)
-2. **Inventory and fixes.** Status: done (2026-12-22)
-3. **Planning notes outside the repo.** Status: done (2026-12-22)
-4. **Review notes outside the repo.** Status: done (2026-12-22)
-5. **Apply the approved moves and fixes.** Status: done (2026-12-22)
-6. **Auto-memory.** Status: not applicable (2026-12-22)
-7. **Cross-project lessons and records.** Status: done (2026-12-22)
-8. **Fresh start.** Status: done (2026-12-22)
-
-### Tasks
+3. **The owner's push, then the live check.** Status: done (2026-12-23)
 
 #### 8. Circular manual carousel navigation
 - **Order and why now:** after item 12 and the milestone cleanup: the owner chose it on 2026-12-22. A plan comes first, and it is built only if the owner approves that plan.
@@ -250,19 +237,25 @@ The cleanup at the end of the conversion milestone, part by part, after item 14.
 - **Notes:** the changed pages and script go live with the push that carries this commit. Install clicks recorded before it keep the language they were sent with.
 - **References:** `docs/SPEC.md` ("Redirects and tracking routes", "Metadata and search", "Theme, install buttons and analytics", "The quality gate").
 
-#### 9. iOS links, once an iOS app exists
-- **Order and why now:** last, because it waits for an iOS app.
+#### 9. iOS links
+- **Order and why now:** last, because its second part waits for the published iOS app. The first part comes before that: the app's Universal Links need the association file live before the app is published (the owner, 2026-12-23).
 - **Desired outcome:** iPhone users get an App Store link, and `/place/` links open the app through Universal Links.
-- **Dependencies:** a real Apple Team ID and a published iOS app. Neither exists.
+- **Dependencies:** for part 1, a change to section 7 of the app project's share-link contract, which needs the owner's approval, and the app's registration with Apple, which confirms the prefix of its App ID. The Apple Team ID is known since 2026-12-23. For part 2, a published iOS app, which doesn't exist yet.
 - **Acceptance criteria:**
-  - `.well-known/apple-app-site-association` is made from `association/apple-app-site-association.template.json` with the real Team ID, covering only `/place` and `/place/`.
-  - App Store links are added to the landing pages' hero and bottom CTAs.
-  - The URL is added to `STORE_URLS` in `tests/check_site.py`, and the JSON-LD `operatingSystem` is updated.
-  - After deploying, the file is checked through Apple's CDN (`https://app-site-association.cdn-apple.com/a/v1/zolo-deals.com`).
-  - `make check` passes.
-- **Status:** blocked (2026-12-04)
-- **Notes:** it waits for a real Apple Team ID and a published iOS app.
-- **References:** `docs/SPEC.md` ("Android App Links and iOS"); `tests/check_site.py` line 56.
+  - Part 1, the association file:
+    - `.well-known/apple-app-site-association` is made from `association/apple-app-site-association.template.json` with the real Team ID, covering only `/place` and `/place/`.
+    - After deploying, the file is checked through Apple's CDN (`https://app-site-association.cdn-apple.com/a/v1/zolo-deals.com`).
+    - `make check` passes.
+  - Part 2, the App Store links:
+    - App Store links are added to the landing pages' hero and bottom CTAs.
+    - The URL is added to `STORE_URLS` in `tests/check_site.py`, and the JSON-LD `operatingSystem` is updated.
+    - `make check` passes.
+- **Status:** blocked (2026-12-04) (on the share-link contract, the app's registration with Apple and the published iOS app)
+- **Notes:** the share-link contract, section 7, says "Not shippable yet". Making the file also changes two texts of `CLAUDE.md`, which the owner approved on 2026-12-23 for the expected prefix, and the iOS lines of `docs/SPEC.md`, which still say that no Team ID exists. Once the file is live, Apple's CDN requests it within 24 hours, so its check comes a day after that push. Apple's pages, read on 2026-12-23, don't name the CDN address above, so it isn't confirmed.
+- **References:** `docs/SPEC.md` ("Android App Links and iOS"); `STORE_URLS` in `tests/check_site.py`.
+
+1. **The association file.** Status: blocked (2026-12-23) (on the share-link contract, section 7, and the app's registration with Apple)
+2. **The App Store links.** Status: blocked (2026-12-04) (on the published iOS app)
 
 ## Unscheduled open issues
 
@@ -270,8 +263,8 @@ None.
 
 ## About this roadmap
 
-- **Order:** the roadmap lists the work in the order it ran and will run, so `### Tasks`, the items that belong to no milestone phase, appears twice. The group before the milestone cleanup holds the items done or to be done before it, in that order, with the dropped items where they were closed; the group after it holds the items that wait for the cleanup, in the order they will be done.
-- **Items:** each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status, notes and references. An item that takes more than one round ends with a numbered list of its parts, each with its own status; the milestone cleanup is such a list.
+- **Order:** the roadmap lists the work in the order it ran and will run. `### Tasks` holds the items that belong to no milestone phase, with the dropped items where they were closed.
+- **Items:** each item gives its order and why now, the desired outcome, dependencies, acceptance criteria, status, notes and references. An item that takes more than one round ends with a numbered list of its parts, each with its own status.
 - **Status:** one word and its date, for each item and each part: not started, in progress, paused (started, but not under way now), blocked, awaiting verification, awaiting owner decision, done, dropped (planned work given up; its notes say why) or not applicable (a step that never applied). The date is the day the status was set; for done, the day the work was finished. The details are in the item's notes. At most one item is in progress at a time, and in it at most one part.
 - **Hold:** a planned stop is written only in the line under the title.
 - **IDs:** an item keeps its number when its place changes, because other records cite it, and a new item takes the next free number. Older records also cite items 1 to 8 by their earlier labels, P0 to P7.
