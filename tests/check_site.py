@@ -657,7 +657,7 @@ def check_association_files(r):
             r.check(False, "Apple %s parses (%s)" % (label, e))
             continue
         details = (doc.get("applinks") or {}).get("details") or []
-        r.check(set(doc) == {"applinks"} and len(details) >= 1, "Apple %s declares applinks only" % label)
+        r.check(set(doc) == {"applinks"} and set(doc.get("applinks") or {}) == {"details"} and len(details) >= 1, "Apple %s declares applinks only, with details only" % label)
         for d in details:
             for app_id in d.get("appIDs") or []:
                 team, _, bundle = app_id.partition(".")
@@ -672,7 +672,7 @@ def check_association_files(r):
             r.check(paths == ["/place", "/place/"] and all(not c.get("exclude") for c in comps),
                     "Apple %s claims only /place and /place/ (got %s)" % (label, paths))
             r.check(all((c.get("?") or {}).get("id") == "?*" for c in comps), "Apple %s requires ?id= on every component" % label)
-            r.check("paths" not in d, "Apple %s uses components, not legacy wildcard paths" % label)
+            r.check(set(d) == {"appIDs", "components"}, "Apple %s entry holds only appIDs and components, no legacy appID or paths (got %s)" % (label, sorted(d)))
         if live:
             named = [d.get("appIDs") for d in details]
             r.check(named == [["%s.%s" % (APPLE_TEAM_ID, APP_PACKAGE)]], "live AASA names exactly one app, with APPLE_TEAM_ID (got %s)" % named)

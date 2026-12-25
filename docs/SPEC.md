@@ -32,7 +32,7 @@ The site is static files that GitHub Pages serves at `https://zolo-deals.com`, a
 **Decided** (2026-10-19, and the owner's decision of 2026-11-09 for the free plan; the records are kept outside this repo): static files only, on GitHub Pages's free plan. Reason: the site needs no backend, and untrusted URL input changes what a page shows only on `/place/`, one small validated page.
 - Not paid hosting, a server function or runtime rendering of link previews: the site needs none of them.
 
-`https://zolo-deals.com` is the site's one host: every canonical URL, link preview, share link and the App Links file use it. Other hosts redirect to it; that redirect is configured outside this repository, and nothing in this repository checks it.
+`https://zolo-deals.com` is the site's one host: every canonical URL, link preview, share link and both association files (Android's and Apple's) use it. Other hosts redirect to it; that redirect is configured outside this repository, and nothing in this repository checks it.
 
 **Decided** (2026-10-19; the record is kept outside this repo): one host. Reason: one host for search, share links and App Links.
 
@@ -167,11 +167,11 @@ Digital Asset Links can't limit paths: the app's intent filter limits its App Li
 **Decided** (2026-09-26 and 2026-10-19; the records are kept outside this repo): Android App Links for `com.zolo.deals`, with the Play App Signing certificate. Reason: Digital Asset Links can't limit paths, and the app's intent filter limits its App Links to `/place` and `/place/`.
 - Not the upload key's or a debug key's fingerprint: the app installed from Google Play is signed with the App Signing certificate.
 
-**iOS.** `/.well-known/apple-app-site-association` names one app, `6H7GYH658Z.com.zolo.deals`: the Apple Team ID, then the bundle ID. It claims only `/place` and `/place/`, each requiring `?id=`. It is the template, `association/apple-app-site-association.template.json`, with the Team ID filled in; the template is not published. The Team ID's value is in the file and in `APPLE_TEAM_ID` in `tests/check_site.py`; the gate requires the two to match, and rejects a placeholder Team ID, any other app or path, legacy path rules, and an App Store link in any published page.
+**iOS.** `/.well-known/apple-app-site-association` names one app, `6H7GYH658Z.com.zolo.deals`: the Apple Team ID, then the bundle ID. It claims only `/place` and `/place/`, each requiring `?id=`. It is the template, `association/apple-app-site-association.template.json`, with the Team ID filled in; the template is not published. The Team ID's value is in the file and in `APPLE_TEAM_ID` in `tests/check_site.py`; the gate requires the two to match, and rejects a placeholder Team ID, any other app or path, legacy path rules, any other field in `applinks` or in the app's entry, and an App Store link in any published page.
 
-That the app's ID starts with the Team ID is expected, not confirmed: Apple shows the first part when the app is registered. If it is another value, the file and `APPLE_TEAM_ID` are corrected before an iOS build uses the file.
+That the app's ID starts with the Team ID is confirmed (2026-12-24): Apple's registration of the app shows it.
 
-The file has no extension, and Apple asks for HTTPS and no redirect. The gate checks on its local server that it is served with status 200, no redirect and its own bytes. It checks no content type: Apple's pages, read on 2026-12-23, name none, and the local server's says nothing about GitHub Pages'. The file takes effect only on an iPhone that has the app, and no iOS app is published yet (`docs/ROADMAP.md`, item 9).
+The file has no extension, and Apple asks for HTTPS and no redirect. The gate checks on its local server that it is served with status 200, no redirect and its own bytes. It checks no content type: Apple's pages, read on 2026-12-23, name none, and the local server's says nothing about GitHub Pages', which sent the file as `application/octet-stream` in the owner's live check of 2026-12-24. The file takes effect only on an iPhone that has the app, and no iOS app is published yet (`docs/ROADMAP.md`, item 9).
 
 **Decided** (2026-09-26, and the owner's decisions of 2026-12-23 and 2026-12-24 to publish the association file before the app; the records are kept outside this repo): the association file is published with the real Team ID, before the app is registered with Apple, and there is no App Store link until the iOS app is published. Reason: the app's Universal Links need the file live before the app is published, and the file does nothing until an app uses it.
 - Not a placeholder association file: it is invalid. Not an App Store URL.
@@ -299,6 +299,6 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 - **The social redirects without JavaScript** drop the visitor's incoming parameters: their fallback is a `<meta http-equiv="refresh">` with a fixed target, which can't carry the incoming query ("Redirects and tracking routes").
 - **The theme button without JavaScript** is visible and does nothing on the landing, legal and 404 pages ("Theme, install buttons and analytics").
 - **The cache header** that the Actions deployment sends is unchecked ("Images and performance").
-- **App Links and Universal Links on a device:** nothing in this repository checks them. The gate checks both association files, and the post-deploy checks in `README.md` ("Share links") check how production serves `assetlinks.json` and that Google's statement API reads it.
+- **App Links and Universal Links on a device:** nothing in this repository checks them. The gate checks both association files, and the post-deploy checks in `README.md` ("Share links") check how production serves both and that Google's statement API reads Android's.
 - **Other hosts' redirect** to `zolo-deals.com` is configured outside this repository and unchecked from it ("Hosting and domain").
 - **The gate is not a visual check** ("The quality gate").

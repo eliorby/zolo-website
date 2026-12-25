@@ -4,7 +4,7 @@ Plans and status for the zolo-deals.com website. This file is public: it holds n
 
 ## Current state
 
-The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and legal pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link fallback `/place/` and the Android App Links file. On every push to `main`, GitHub Actions runs the quality gate, then deploys only the files `site-files.txt` lists (item 10). The landing pages show the Zolo 2.0 app (item 12), with the Google Play listing's screenshots in their screenshot carousel (item 13), and every page's link preview is a 1200×630 card in its page's language, the Hebrew card for `/` and `/place/` (item 11). How the site behaves: `docs/SPEC.md`.
+The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and legal pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link fallback `/place/` and the association files for Android App Links and iOS Universal Links. On every push to `main`, GitHub Actions runs the quality gate, then deploys only the files `site-files.txt` lists (item 10). The landing pages show the Zolo 2.0 app (item 12), with the Google Play listing's screenshots in their screenshot carousel (item 13), and every page's link preview is a 1200×630 card in its page's language, the Hebrew card for `/` and `/place/` (item 11). How the site behaves: `docs/SPEC.md`.
 
 - **Conversion to the standard project layout:** done (2026-12-04): a handoff kept outside the repo, this roadmap, `docs/SPEC.md` and a repo `CLAUDE.md` from the template; its ten steps and their outcomes are in this file as of commit `e10b1aa`.
 - **Milestone cleanup:** done (2026-12-22): its eight parts and their outcomes are in this file as of commit `34d6c40`.
@@ -238,23 +238,24 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
 - **References:** `docs/SPEC.md` ("Redirects and tracking routes", "Metadata and search", "Theme, install buttons and analytics", "The quality gate").
 
 #### 9. iOS links
-- **Order and why now:** last, because its second part waits for the published iOS app. The first part comes before that: the app's Universal Links need the association file live before the app is published (the owner, 2026-12-23).
+- **Order and why now:** last, because its second part waits for the published iOS app. The first part came before that: the app's Universal Links need the association file live before the app is published (the owner, 2026-12-23).
 - **Desired outcome:** iPhone users get an App Store link, and `/place/` links open the app through Universal Links.
-- **Dependencies:** part 1's push goes out after the app project's change to section 7 of its share-link contract, which the owner approved on 2026-12-24. For part 2, a published iOS app, which doesn't exist yet.
+- **Dependencies:** for part 2, a published iOS app, which doesn't exist yet.
 - **Acceptance criteria:**
   - Part 1, the association file:
     - `.well-known/apple-app-site-association` is made from `association/apple-app-site-association.template.json` with the real Team ID, covering only `/place` and `/place/`.
     - After deploying, the file is checked through Apple's CDN (`https://app-site-association.cdn-apple.com/a/v1/zolo-deals.com`).
     - `make check` passes.
   - Part 2, the App Store links:
-    - App Store links are added to the landing pages' hero and bottom CTAs.
+    - App Store links are added to the landing pages' hero and bottom CTAs, and to `/place/` and `404.html`, in English and Hebrew.
+    - The texts on `/place/` and `404.html` that name only Android name iPhone too.
     - The URL is added to `STORE_URLS` in `tests/check_site.py`, and the JSON-LD `operatingSystem` is updated.
     - `make check` passes.
 - **Status:** blocked (2026-12-04) (on the published iOS app)
-- **Notes:** the association file goes live with the push that carries this commit. It names the app by the Apple Team ID, known since 2026-12-23. That the app's ID starts with it is expected, not confirmed: Apple shows the first part when the app is registered. If it is another value, the file is corrected here and in the contract before an iOS build uses it. Apple's CDN requests a domain's file within 24 hours, so its check comes a day after that push. Apple's pages, read on 2026-12-23, don't name the CDN address above, so it isn't confirmed.
+- **Notes:** the association file is live since 2026-12-24 (commit `49bf46c`), served with status 200, no redirect and the content type `application/octet-stream`. On 2026-12-25, Apple's CDN returned its content. It names the app by the Apple Team ID, known since 2026-12-23. That the app's ID starts with it is confirmed (2026-12-24): Apple's registration of the app shows it. Apple's CDN requests a domain's file within 24 hours, so a check after a change of the file comes a day after its push. Apple's pages, read on 2026-12-23, don't name the CDN address above.
 - **References:** `docs/SPEC.md` ("Android App Links and iOS"); `APPLE_TEAM_ID` and `STORE_URLS` in `tests/check_site.py`.
 
-1. **The association file.** Status: awaiting verification (2026-12-24)
+1. **The association file.** Status: done (2026-12-25)
 2. **The App Store links.** Status: blocked (2026-12-04) (on the published iOS app)
 
 ## Unscheduled open issues

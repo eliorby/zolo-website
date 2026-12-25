@@ -2,7 +2,7 @@
 
 The static website of the Zolo app, served by GitHub Pages at `https://zolo-deals.com`: bilingual
 EN/HE landing and legal pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link
-fallback `/place/` and the Android App Links file. A push to `main` deploys the files that
+fallback `/place/` and the Android and iOS link files. A push to `main` deploys the files that
 `site-files.txt` lists. Edit the HTML/CSS/JS in place: the content has no build step.
 
 - `docs/SPEC.md`: how the site behaves, and why.
@@ -16,7 +16,7 @@ What the site does with them is in `docs/SPEC.md` ("Share links and `/place/`", 
 and iOS").
 
 After deploying, verify on the live host: `curl -sI https://zolo-deals.com/.well-known/assetlinks.json`
-(200, `application/json`, no redirect), Google's checker
+(200, `application/json`, no redirect), `https://zolo-deals.com/.well-known/apple-app-site-association` the same way (200, no redirect), Google's checker
 `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://zolo-deals.com&relation=delegate_permission/common.handle_all_urls`,
 and that `https://zolo-deals.com/place?id=x` redirects to `/place/?id=x` with the query intact.
 Google's checker reading the statement doesn't show that App Links work on a device.
