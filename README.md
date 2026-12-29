@@ -1,7 +1,7 @@
 # zolo-deals.com
 
 The static website of the Zolo app, served by GitHub Pages at `https://zolo-deals.com`: bilingual
-EN/HE landing and legal pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link
+EN/HE landing, legal and support pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link
 fallback `/place/` and the Android and iOS link files. A push to `main` deploys the files that
 `site-files.txt` lists. Edit the HTML/CSS/JS in place: the content has no build step.
 

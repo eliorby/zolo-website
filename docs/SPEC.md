@@ -17,7 +17,8 @@ Each decision gives its status, its reason, and its source and date: the owner's
 The public website of the Zolo app. It serves:
 - the landing pages `/en/` and `/he/`;
 - the legal pages in both languages: privacy, terms, account deletion and accessibility (`/en/privacy/`, `/en/terms/`, `/en/delete/` and `/en/accessibility/`, and the same paths under `/he/`);
-- the language redirects `/`, `/privacy/`, `/terms/`, `/delete/` and `/accessibility/`;
+- the support page in both languages (`/en/support/` and `/he/support/`);
+- the language redirects `/`, `/privacy/`, `/terms/`, `/delete/`, `/accessibility/` and `/support/`;
 - the social redirects `/ig/`, `/fb/` and `/tt/`;
 - the share-link fallback `/place/`;
 - the 404 page;
@@ -87,11 +88,15 @@ The `site-check` workflow (`.github/workflows/site-check.yml`) runs the same gat
 
 Every page under `/en/` has a counterpart at the same path under `/he/`, and the other way round. Hebrew pages are `lang="he" dir="rtl"`, with a Hebrew title and Hebrew button labels; English pages are `lang="en"`, left to right.
 
-**Language redirects.** `/`, `/privacy/`, `/terms/`, `/delete/` and `/accessibility/` pick a language and replace themselves with the matching page under `/en/` or `/he/`, keeping the site's own query parameters (below) and the fragment. They pick, in this order: the saved preference (`preferredLang` in the browser's local storage); Hebrew, when one of the browser's languages is `he` or starts with `he-`; English. Without JavaScript they refresh to the English page. They also show links to both languages.
+**Language redirects.** `/`, `/privacy/`, `/terms/`, `/delete/`, `/accessibility/` and `/support/` pick a language and replace themselves with the matching page under `/en/` or `/he/`, keeping the site's own query parameters (below) and the fragment. They pick, in this order: the saved preference (`preferredLang` in the browser's local storage); Hebrew, when one of the browser's languages is `he` or starts with `he-`; English. Without JavaScript they refresh to the English page. They also show links to both languages.
 
 **The saved preference.** With JavaScript, each localized page saves its own language as the preference when it loads, so a returning visitor's language redirect follows it.
 
 **The language toggle** on the localized pages goes to the counterpart page, keeping the site's own query parameters (below) and the fragment, and saves the new language as the preference. It maps `/en/<rest>` to `/he/<rest>` and back, adding a trailing slash when the path has none, and any other path to `/en/` or `/he/`.
+
+**The support page** gives the support mail address, `support@zolo-deals.com`, and links to the account deletion and privacy pages of its language. The other localized pages, the 404 page and `/place/` link to it in the row of links at their bottom.
+
+**Decided** (2026-12-29, the owner; the record is kept outside this repo): a short support page of its own, at `/support/`. Reason: the App Store asks for a support link that leads to real contact details, and the site had no page for it.
 
 **The site's own query parameters.** With JavaScript, every page and redirect keeps only the site's own query parameters in its address. It removes every other one, such as the `fbclid` that Facebook adds to links, and the `gclid`, `gbraid` and `wbraid` of Google Ads. The decision and its reasons: "Redirects and tracking routes".
 - **Ours:** every parameter whose name starts with `utm_`, on every page; and `id` and `deal`, only on the exact path `/place/`.
@@ -178,9 +183,9 @@ The file has no extension, and Apple asks for HTTPS and no redirect. The gate ch
 
 ## Metadata and search
 
-**Indexable pages.** The ten localized pages are indexable. Each has:
+**Indexable pages.** The twelve localized pages are indexable. Each has:
 - one canonical link, its own URL, and an `og:url` equal to it;
-- hreflang links for exactly `en`, `he` and `x-default`, where `x-default` is the language redirect of its section (`/`, `/privacy/`, `/terms/`, `/delete/` or `/accessibility/`);
+- hreflang links for exactly `en`, `he` and `x-default`, where `x-default` is the language redirect of its section (`/`, `/privacy/`, `/terms/`, `/delete/`, `/accessibility/` or `/support/`);
 - `og:locale` `en_US` or `he_IL`, `twitter:card` `summary_large_image`, and the full Open Graph set;
 - its own language's link-preview card as the preview image: `assets/en/zolo_link_preview_v1_en.jpg` or `assets/he/zolo_link_preview_v1_he.jpg`.
 
@@ -190,7 +195,7 @@ The file has no extension, and Apple asks for HTTPS and no redirect. The gate ch
 
 **Structured data.** Each landing page has one JSON-LD block with an `Organization` (its logo and the three social profiles) and a `MobileApplication` (Android, the Google Play install URL, a free offer in ILS, the page's own URL, and as its image its own language's Zolo 2.0 banner, a 1024×500 JPEG: `assets/en/zolo_feature_graphic_v2_en.jpg` or `assets/he/zolo_feature_graphic_v2_he.jpg`).
 
-**`sitemap.xml`** lists exactly the ten indexable pages, each with `en`, `he` and `x-default` alternates that include itself, and no `lastmod` in the future. It is edited by hand. **`robots.txt`** allows everything, names the sitemap and disallows nothing.
+**`sitemap.xml`** lists exactly the twelve indexable pages, each with `en`, `he` and `x-default` alternates that include itself, and no `lastmod` in the future. It is edited by hand. **`robots.txt`** allows everything, names the sitemap and disallows nothing.
 
 **Decided** (2026-09-15; `tests/check_site.py`, `check_page_metadata`): link-preview images are JPEG or PNG.
 - Not WebP: social scrapers need JPEG or PNG.
@@ -234,9 +239,9 @@ The file has no extension, and Apple asks for HTTPS and no redirect. The gate ch
 
 ## Theme, install buttons and analytics
 
-**Theme.** Every page except the redirects has a theme button that cycles system, dark, light and back to system, and saves the choice (`zolo_theme` in local storage). A saved dark or light theme is applied before the page is drawn. The light and dark image variants, the browser's `theme-color` and the hero background follow the theme, and the button's label is in the page's language. Without JavaScript the button stays visible on the landing, legal and 404 pages and does nothing ("Known limits"); `/place/` hides it.
+**Theme.** Every page except the redirects has a theme button that cycles system, dark, light and back to system, and saves the choice (`zolo_theme` in local storage). A saved dark or light theme is applied before the page is drawn. The light and dark image variants, the browser's `theme-color` and the hero background follow the theme, and the button's label is in the page's language. Without JavaScript the button stays visible on the landing, legal, support and 404 pages and does nothing ("Known limits"); `/place/` hides it.
 
-**Install buttons.** Every install button links to the Zolo app's Google Play listing. Placements: `hero` and `bottom` on each landing page, `404` on the 404 page (one per language block), and `share` on `/place/` (one per language block). The legal and redirect pages have none. On a landing page without JavaScript, the headline and the hero button are visible without scrolling; the Tab order is skip link, theme, language, hero button, and the focused hero button shows an outline.
+**Install buttons.** Every install button links to the Zolo app's Google Play listing. Placements: `hero` and `bottom` on each landing page, `404` on the 404 page (one per language block), and `share` on `/place/` (one per language block). The legal, support and redirect pages have none. On a landing page without JavaScript, the headline and the hero button are visible without scrolling; the Tab order is skip link, theme, language, hero button, and the focused hero button shows an outline.
 
 **Analytics.** The Google tag (Google Analytics) loads on the two landing pages, `/place/` and the 404 page, and on no other page. A click on an install button sends one `install_click` event with four fields:
 - `store`: `google_play` for a Google Play link (`app_store` or `other` otherwise);
@@ -265,7 +270,7 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 - it omits a page or a required file;
 - a file in the working tree, tracked or not, is neither listed nor internal. Names that start with a dot are skipped at every depth, and their folders never entered, except the top-level `.well-known/`; a folder that is a symbolic link counts as a file.
 
-**Static checks**, on the build: each page's metadata, language attributes and install buttons; that every local reference exists in the build, so a page that needs a file the site doesn't publish fails; image `alt` text and dimensions; the budgets and the hygiene rule ("Images and performance"); real `href` values, and `rel="noopener"` on links that open a new tab; a skip link and its target; unique ids; one `<h1>` on the indexable pages and the 404 page; `type="button"` and accessible names on controls, and no nested controls; no relative URLs on the 404 page and `/place/`; the landing pages' structured data; `sitemap.xml` and `robots.txt`; the tag of `query.js`, once in the `<head>` of every page, before the Google tag and after `place.js`; the share-link rules; a word scan of `place.js` and `query.js` for code that writes markup, runs strings as code, navigates or reaches a backend; and the association files.
+**Static checks**, on the build: each page's metadata, language attributes and install buttons; that every local reference exists in the build, so a page that needs a file the site doesn't publish fails; image `alt` text and dimensions; the budgets and the hygiene rule ("Images and performance"); real `href` values, and `rel="noopener"` on links that open a new tab; a skip link and its target; unique ids; one `<h1>` on the indexable pages and the 404 page; `type="button"` and accessible names on controls, and no nested controls; no relative URLs on the 404 page and `/place/`; the landing pages' structured data; the support pages' mail address and links, and the link to them at the bottom of the other pages; `sitemap.xml` and `robots.txt`; the tag of `query.js`, once in the `<head>` of every page, before the Google tag and after `place.js`; the share-link rules; a word scan of `place.js` and `query.js` for code that writes markup, runs strings as code, navigates or reaches a backend; and the association files.
 
 **The share-link scans** (no competing share scheme, no hard-coded shared-link URL, no App Store link) read the text files of the build: every `.html`, `.js`, `.css`, `.json`, `.xml` and `.txt` file, and for App Store links its `.html` files. A share-scheme string in a file the site doesn't publish doesn't fail them.
 
@@ -273,7 +278,7 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 
 **Browser checks**, in headless Chrome against that server:
 - each page loads with no uncaught exception, console error or failed request; a missing image counts, though the 404 page's body loads;
-- no horizontal overflow at 320, 390, 768 and 1280 px on the landing pages, the 404 page and `/place/`, and at 320 and 1280 px on the legal pages;
+- no horizontal overflow at 320, 390, 768 and 1280 px on the landing pages, the 404 page and `/place/`, and at 320 and 1280 px on the legal and support pages;
 - the redirects land on a localized page;
 - the site's own query parameters ("Pages and languages"): the address that every page and redirect ends at; the address that each redirect and the language toggle requests; odd and malformed names and values; no reload, one history call before the Google tag starts, and none when there is nothing to remove; and the unchanged address without JavaScript;
 - the install buttons' `install_click` events, the theme cycle, the language toggle, the Tab order and focus outlines, and the landing pages and `/place/` without JavaScript;
@@ -297,7 +302,7 @@ Any path the site doesn't publish, at any depth and with any query or fragment, 
 
 - **Query parameters without JavaScript,** or when `query.js` fails to load: the address keeps every parameter it arrived with, because only a script can change a static page's address ("Pages and languages").
 - **The social redirects without JavaScript** drop the visitor's incoming parameters: their fallback is a `<meta http-equiv="refresh">` with a fixed target, which can't carry the incoming query ("Redirects and tracking routes").
-- **The theme button without JavaScript** is visible and does nothing on the landing, legal and 404 pages ("Theme, install buttons and analytics").
+- **The theme button without JavaScript** is visible and does nothing on the landing, legal, support and 404 pages ("Theme, install buttons and analytics").
 - **The cache header** that the Actions deployment sends is unchecked ("Images and performance").
 - **App Links and Universal Links on a device:** nothing in this repository checks them. The gate checks both association files, and the post-deploy checks in `README.md` ("Share links") check how production serves both and that Google's statement API reads Android's.
 - **Other hosts' redirect** to `zolo-deals.com` is configured outside this repository and unchecked from it ("Hosting and domain").

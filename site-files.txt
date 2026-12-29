@@ -105,6 +105,7 @@ en/accessibility/index.html
 en/delete/index.html
 en/index.html
 en/privacy/index.html
+en/support/index.html
 en/terms/index.html
 favicon.ico
 fb/index.html
@@ -112,6 +113,7 @@ he/accessibility/index.html
 he/delete/index.html
 he/index.html
 he/privacy/index.html
+he/support/index.html
 he/terms/index.html
 ig/index.html
 index.html
@@ -119,5 +121,6 @@ place/index.html
 privacy/index.html
 robots.txt
 sitemap.xml
+support/index.html
 terms/index.html
 tt/index.html

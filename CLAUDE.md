@@ -31,7 +31,7 @@ Live state, decisions in force and the next task are in `~/project-runtimes/zolo
 
 ## Commands
 
-Class: 1 = read-only, local · 2 = read-only, contacts production or an external service · 3 = local side effects (takes a lock, opens a live browser profile, writes local, device or devtest state) · 4 = mutates production, external or admin state. Classes 2–4 need the owner's approval unless the handoff permits them.
+Class: 1 = read-only, local · 2 = read-only, contacts production or an external service · 3 = local side effects (takes a lock, opens a live browser profile, writes local, device or devtest state) · 4 = mutates production, external or admin state. Classes 2–4 need the owner's approval unless the handoff permits them. The class 3 commands below that only test, check or build on this Mac are allowed by the standard (§5). One that touches a phone, live data, a signed-in browser profile or an outside account is not (d721).
 
 | Command | What it does | Class |
 |---|---|---|

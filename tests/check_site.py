@@ -45,7 +45,7 @@ ROOT = SITE_ROOT = Path(__file__).resolve().parent.parent   # main() points SITE
 SITE = "https://zolo-deals.com"
 PLAY_URL = "https://play.google.com/store/apps/details?id=com.zolo.deals"
 LANGS = ("en", "he")
-SECTIONS = ("", "privacy/", "terms/", "delete/", "accessibility/")
+SECTIONS = ("", "privacy/", "terms/", "delete/", "accessibility/", "support/")
 
 # ---- Budgets (intentional, generous; the first optimisation pass landed at ~530 KB / ~470 KB) ----
 LANDING_IMAGE_PAYLOAD_KB = 1000   # sum of light-theme images referenced by a landing page
@@ -78,7 +78,7 @@ PLACEHOLDER_WORDS = re.compile(r"TODO|TBD|XXX|PLACEHOLDER|REPLACE|EXAMPLE|CHANGE
 PLACEHOLDER_TEAM_IDS = {"ABCDE12345", "ABCDEFGHIJ", "0123456789", "1234567890", "A1B2C3D4E5", "9JA89QQLNQ", "TEAMID1234"}
 
 WIDTHS = (320, 390, 768, 1280)                   # conversion-critical pages (landing, 404)
-WIDTHS_SECONDARY = (320, 1280)                   # legal pages
+WIDTHS_SECONDARY = (320, 1280)                   # legal and support pages
 
 # ---- Timeouts (seconds) ----
 CDP_TIMEOUT = 20          # one DevTools command round trip
@@ -692,6 +692,21 @@ def run_nu_validator(r):
     r.check(not (css.stdout + css.stderr).strip(), "site.css validates:\n    " + (css.stdout + css.stderr)[:500])
 
 
+def check_support_links(r, page, doc):
+    """The support pages give the mail address and their two links, and every other page with links at its bottom leads to them."""
+    p = page["path"]
+    if page.get("redirect"):
+        return
+    links = {(el["attrs"].get("href"), "footer" in el["parents"]) for el in doc.find("a")}
+    for lang in LANGS if page.get("share") else (page["lang"],):
+        support = "/%s/support/" % lang
+        if p == support:
+            for want in ("mailto:support@zolo-deals.com", "/%s/delete/" % lang, "/%s/privacy/" % lang):
+                r.check((want, False) in links, "%s: the text links to %s" % (p, want))
+        else:
+            r.check((support, True) in links, "%s: the links at the bottom include %s" % (p, support))
+
+
 def static_checks(r):
     for page in ALL_PAGES:
         r.section("static: " + page["path"])
@@ -704,6 +719,7 @@ def static_checks(r):
         check_ctas(r, page, doc)
         check_json_ld(r, page, doc)
         check_query_script(r, page, doc)
+        check_support_links(r, page, doc)
         if page.get("landing"):
             check_landing_payload(r, page, doc)
         if page.get("redirect"):
@@ -1224,7 +1240,7 @@ def share_checks(r, browser, origin):
 OPENED_WITH = "?fbclid=AbC&utm_source=check&gclid=G1&utm_campaign=A%2BB&mc_cid=x#top"
 ENDS_WITH = "?utm_source=check&utm_campaign=A%2BB#top"
 LANGUAGE_REDIRECTS = {"/": "/en/", "/privacy/": "/en/privacy/", "/terms/": "/en/terms/", "/delete/": "/en/delete/",
-                      "/accessibility/": "/en/accessibility/"}
+                      "/accessibility/": "/en/accessibility/", "/support/": "/en/support/"}
 SOCIAL_REDIRECTS = {
     "/ig/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=bio#top",
     "/fb/": "/en/?utm_source=check&utm_campaign=A%2BB&utm_medium=social&utm_content=page#top",

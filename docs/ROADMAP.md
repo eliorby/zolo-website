@@ -4,7 +4,7 @@ Plans and status for the zolo-deals.com website. This file is public: it holds n
 
 ## Current state
 
-The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and legal pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link fallback `/place/` and the association files for Android App Links and iOS Universal Links. On every push to `main`, GitHub Actions runs the quality gate, then deploys only the files `site-files.txt` lists (item 10). The landing pages show the Zolo 2.0 app (item 12), with the Google Play listing's screenshots in their screenshot carousel (item 13), and every page's link preview is a 1200×630 card in its page's language, the Hebrew card for `/` and `/place/` (item 11). How the site behaves: `docs/SPEC.md`.
+The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing, legal and support pages, the social redirects `/ig/`, `/fb/` and `/tt/`, the share-link fallback `/place/` and the association files for Android App Links and iOS Universal Links. On every push to `main`, GitHub Actions runs the quality gate, then deploys only the files `site-files.txt` lists (item 10). The landing pages show the Zolo 2.0 app (item 12), with the Google Play listing's screenshots in their screenshot carousel (item 13), and every page's link preview is a 1200×630 card in its page's language, the Hebrew card for `/` and `/place/` (item 11). How the site behaves: `docs/SPEC.md`.
 
 - **Conversion to the standard project layout:** done (2026-12-04): a handoff kept outside the repo, this roadmap, `docs/SPEC.md` and a repo `CLAUDE.md` from the template; its ten steps and their outcomes are in this file as of commit `e10b1aa`.
 - **Milestone cleanup:** done (2026-12-22): its eight parts and their outcomes are in this file as of commit `34d6c40`.
@@ -236,6 +236,19 @@ The site is live at `https://zolo-deals.com`: the bilingual EN/HE landing and le
 - **Status:** done (2026-12-23)
 - **Notes:** the changed pages and script are live since the push of `5e5b743` on 2026-12-24. Install clicks recorded before it keep the language they were sent with.
 - **References:** `docs/SPEC.md` ("Redirects and tracking routes", "Metadata and search", "Theme, install buttons and analytics", "The quality gate").
+
+#### 16. A support page
+- **Order and why now:** before item 9's second part, which waits for the published iOS app: the owner chose it on 2026-12-29, and it waits for nothing.
+- **Desired outcome:** a short page in English and Hebrew tells people how to reach support, and can stand as the support link on the app's App Store page.
+- **Dependencies:** none.
+- **Acceptance criteria:**
+  - `/en/support/` and `/he/support/` give the support mail address and link to the account deletion and privacy pages, in the texts the owner approved; `/support/` opens the visitor's language.
+  - The other localized pages, the 404 page and `/place/` link to it at their bottom.
+  - The pages are listed in `site-files.txt` and `sitemap.xml`, and `docs/SPEC.md` describes them in the same commit.
+  - The gate checks the pages and the links, each new check is shown to fail on a planted regression, and `make check` passes.
+- **Status:** done (2026-12-29)
+- **Notes:** the page goes live with the push of the commit that adds it.
+- **References:** `docs/SPEC.md` ("Pages and languages"); `check_support_links` in `tests/check_site.py`.
 
 #### 9. iOS links
 - **Order and why now:** last, because its second part waits for the published iOS app. The first part came before that: the app's Universal Links need the association file live before the app is published (the owner, 2026-12-23).
